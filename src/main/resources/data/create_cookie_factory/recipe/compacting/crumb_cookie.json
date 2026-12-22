@@ -1,0 +1,22 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:cookie_crumbs"
+    },
+    {
+      "item": "create_cookie_factory:cookie_crumbs"
+    },
+    {
+      "item": "create_cookie_factory:cookie_crumbs"
+    },
+    {
+      "item": "create_cookie_factory:cookie_crumbs"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:crumb_cookie"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "create:haunting",
+  "ingredients": [
+    {
+      "item": "minecraft:cookie"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:haunted_cookie"
+    }
+  ]
+}

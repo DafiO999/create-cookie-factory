@@ -1,0 +1,17 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:cookie_dough"
+    },
+    {
+      "item": "minecraft:redstone"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:raw_redstone_cookie",
+      "count": 4
+    }
+  ]
+}

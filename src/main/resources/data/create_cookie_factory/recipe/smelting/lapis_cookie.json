@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "create_cookie_factory:raw_lapis_cookie"
+  },
+  "result": {
+    "id": "create_cookie_factory:lapis_cookie"
+  }
+}

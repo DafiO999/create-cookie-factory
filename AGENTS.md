@@ -8,4 +8,10 @@ JAVA_HOME=/usr/lib/jvm/java-25-openjdk ./tools/hidden-client
 
 Create and JEI come from Modrinth's Maven at the versions in `gradle.properties`. `runClient` copies both into `run/client/mods/`; `runServer` copies only Create into `run/server/mods/`.
 
-Item textures and the icon are drawn by `tools/make-art.py`. Edit it, then run `python3 -I tools/make-art.py` from the repository root.
+Everything under `src/main/resources/data`, and the models, blockstates and English text under `assets`, is generated. Edit `tools/generate-data.py`, then run `python3 -I tools/generate-data.py` from the repository root. Textures and the icon are drawn by `tools/make-art.py` the same way.
+
+Run the game tests with `JAVA_HOME=/usr/lib/jvm/java-25-openjdk ./gradlew runGameTestServer`. They live in `src/gametest`, run Create's real machines and stay out of the released JAR. They can't see client-side movement (climbing, sliding, bouncing), so check that in the hidden client.
+
+A resource cookie is listed in three places that must match: `Resource.java` (effect), `RESOURCES` in `tools/generate-data.py` (recipe and text) and `STUDS` in `tools/make-art.py` (texture). A mob's power comes from the `MOBS` table in `tools/generate-data.py`; a game test fails if a vanilla mob has none.
+
+Create's machines only read a recipe's fixed result. Recipes that must keep what is in the input, such as a mob or a fortune, implement `KeepsContents`.

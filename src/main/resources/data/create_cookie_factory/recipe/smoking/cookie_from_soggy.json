@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0,
+  "ingredient": {
+    "item": "create_cookie_factory:soggy_cookie"
+  },
+  "result": {
+    "id": "minecraft:cookie"
+  }
+}

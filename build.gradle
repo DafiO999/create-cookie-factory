@@ -25,8 +25,22 @@ configurations {
     runMods { transitive = false }
 }
 
+// Create packs Flywheel, Ponder and Registrate inside its JAR. The compiler needs them next to Create.
+def createJar = configurations.detachedConfiguration(dependencies.create(create)).tap { transitive = false }
+def createLibraries = files(provider { zipTree(createJar.singleFile).matching { include 'META-INF/jarjar/*.jar' }.files })
+
+sourceSets {
+    // Game tests run in development only and stay out of the released JAR.
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
 dependencies {
     compileOnly create
+    compileOnly createLibraries
+    compileOnly jei
     runMods create
     runMods jei
 }
@@ -37,6 +51,7 @@ neoForge {
     mods {
         create_cookie_factory {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
     runs {
@@ -48,6 +63,11 @@ neoForge {
             server()
             gameDirectory = project.file('run/server')
             programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'create_cookie_factory'
         }
     }
 }
@@ -61,6 +81,11 @@ def syncServerMods = tasks.register('syncServerMods', Sync) {
     from(configurations.runMods) { exclude 'jei-*' }
     into 'run/server/mods'
 }
+def syncGameTestMods = tasks.register('syncGameTestMods', Sync) {
+    from(configurations.runMods) { exclude 'jei-*' }
+    into 'run/gametest/mods'
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn syncGameTestMods }
 tasks.matching { it.name == 'runClient' }.configureEach { dependsOn syncClientMods }
 tasks.matching { it.name == 'runServer' }.configureEach { dependsOn syncServerMods }
 

@@ -1,0 +1,13 @@
+{
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "item": "minecraft:cookie"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:soggy_cookie"
+    }
+  ]
+}

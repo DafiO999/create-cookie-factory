@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_cookie_factory:item/open_cookie_sandwich_bottom",
+    "layer1": "create_cookie_factory:item/open_cookie_sandwich_top",
+    "layer2": "create_cookie_factory:item/open_cookie_sandwich_filling"
+  }
+}

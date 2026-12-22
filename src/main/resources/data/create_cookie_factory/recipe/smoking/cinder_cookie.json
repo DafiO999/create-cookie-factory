@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "create_cookie_factory:raw_cinder_cookie"
+  },
+  "result": {
+    "id": "create_cookie_factory:cinder_cookie"
+  }
+}

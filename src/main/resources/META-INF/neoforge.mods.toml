@@ -11,6 +11,9 @@ description = "Bake all kinds of cookies on Create production lines."
 logoFile = "icon.png"
 logoBlur = false
 
+[[mixins]]
+config = "create_cookie_factory.mixins.json"
+
 [[dependencies.create_cookie_factory]]
 modId = "minecraft"
 type = "required"

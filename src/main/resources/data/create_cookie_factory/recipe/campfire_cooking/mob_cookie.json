@@ -1,0 +1,12 @@
+{
+  "type": "create_cookie_factory:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "create_cookie_factory:raw_mob_cookie"
+  },
+  "result": {
+    "id": "create_cookie_factory:mob_cookie"
+  }
+}

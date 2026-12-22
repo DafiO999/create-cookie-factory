@@ -1,0 +1,23 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "create_cookie_factory:cookie_dough"
+    },
+    "C": {
+      "item": "minecraft:cocoa_beans"
+    }
+  },
+  "pattern": [
+    "DCD",
+    "CDC",
+    "DCD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_cookie_factory:raw_giant_cookie"
+  },
+  "show_notification": false
+}

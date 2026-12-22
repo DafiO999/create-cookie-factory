@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0,
+  "ingredient": {
+    "item": "create_cookie_factory:soggy_cookie"
+  },
+  "result": {
+    "id": "minecraft:cookie"
+  }
+}

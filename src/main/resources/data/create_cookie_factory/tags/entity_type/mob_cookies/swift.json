@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:horse",
+    "minecraft:donkey",
+    "minecraft:mule",
+    "minecraft:camel",
+    "minecraft:wolf",
+    "minecraft:ocelot",
+    "minecraft:zombie_horse",
+    "minecraft:skeleton_horse"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "minecraft:cookie"
+  },
+  "result": {
+    "id": "create_cookie_factory:charcoal_cookie"
+  }
+}

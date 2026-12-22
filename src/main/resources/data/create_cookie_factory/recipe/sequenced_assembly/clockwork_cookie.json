@@ -1,0 +1,68 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:cookie"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "create_cookie_factory:clockwork_cookie",
+      "count": 2,
+      "chance": 85.0
+    },
+    {
+      "id": "create_cookie_factory:cookie_crumbs",
+      "chance": 15.0
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_cookie_factory:incomplete_clockwork_cookie"
+        },
+        {
+          "item": "create:cogwheel"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_cookie_factory:incomplete_clockwork_cookie"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_cookie_factory:incomplete_clockwork_cookie"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_cookie_factory:incomplete_clockwork_cookie"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_cookie_factory:incomplete_clockwork_cookie"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_cookie_factory:incomplete_clockwork_cookie"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "create_cookie_factory:incomplete_clockwork_cookie"
+  }
+}
