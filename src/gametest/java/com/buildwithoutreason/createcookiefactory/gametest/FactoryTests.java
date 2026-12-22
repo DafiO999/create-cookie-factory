@@ -1,7 +1,7 @@
 package com.buildwithoutreason.createcookiefactory.gametest;
 
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
-import com.buildwithoutreason.createcookiefactory.CreamFluid;
+import com.buildwithoutreason.createcookiefactory.SweetFluid;
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
 import com.buildwithoutreason.createcookiefactory.item.CookieComponents;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
@@ -19,6 +19,7 @@ import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -35,12 +36,14 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -55,6 +58,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 
 /** Makes every cookie on the machines players would use. */
 @GameTestHolder(CreateCookieFactory.MOD_ID)
@@ -201,18 +205,28 @@ public final class FactoryTests {
         expect(helper, DEPOT.above(), 4, is(CookieItems.RAW_CARDBOARD_COOKIE));
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200)
-    public static void mixCream(GameTestHelper helper) {
-        mixer(helper, false, new FluidStack(NeoForgeMod.MILK.get(), 250), stack(Items.SUGAR, 1));
+    private static void expectFluid(GameTestHelper helper, SweetFluid fluid) {
         helper.succeedWhen(() -> {
             IFluidHandler tanks = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK,
                     helper.absolutePos(DEPOT.above()), Direction.UP);
             boolean found = false;
             for (int tank = 0; tank < tanks.getTanks(); tank++) {
-                found |= tanks.getFluidInTank(tank).is(CreamFluid.SOURCE.get()) && tanks.getFluidInTank(tank).getAmount() == 250;
+                found |= tanks.getFluidInTank(tank).is(fluid.source.get()) && tanks.getFluidInTank(tank).getAmount() == 250;
             }
-            helper.assertTrue(found, "no cream yet");
+            helper.assertTrue(found, "nothing mixed yet");
         });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mixCream(GameTestHelper helper) {
+        mixer(helper, false, new FluidStack(NeoForgeMod.MILK.get(), 250), stack(Items.SUGAR, 1));
+        expectFluid(helper, SweetFluid.CREAM);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mixCookieMilk(GameTestHelper helper) {
+        mixer(helper, false, new FluidStack(NeoForgeMod.MILK.get(), 250), stack(CookieItems.COOKIE_CRUMBS, 2));
+        expectFluid(helper, SweetFluid.COOKIE_MILK);
     }
 
     private static void deploy(GameTestHelper helper, ItemStack target, ItemStack held, int count, Predicate<ItemStack> wanted) {
@@ -396,6 +410,53 @@ public final class FactoryTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)
+    public static void dunkAnyCookie(GameTestHelper helper) {
+        spout(helper, SweetFluid.COOKIE_MILK.source.get());
+        insert(helper, DEPOT, CookieItems.ofMob(CookieItems.MOB_COOKIE.get(), EntityType.CREEPER));
+        expect(helper, DEPOT, 1, stack -> stack.has(CookieComponents.DUNKED) && stack.getHoverName().getString().equals("Dunked Creeper Cookie"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void dunkPlainCookie(GameTestHelper helper) {
+        spout(helper, SweetFluid.COOKIE_MILK.source.get());
+        insert(helper, DEPOT, stack(Items.COOKIE, 1));
+        expect(helper, DEPOT, 1, is(CookieItems.DUNKED_COOKIE));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void pourCookieMilk(GameTestHelper helper) {
+        spout(helper, SweetFluid.COOKIE_MILK.source.get());
+        insert(helper, DEPOT, stack(CookieItems.TALL_GLASS, 1));
+        expect(helper, DEPOT, 1, is(CookieItems.GLASS_OF_COOKIE_MILK));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void iceGingerbread(GameTestHelper helper) {
+        spout(helper, SweetFluid.CREAM.source.get());
+        insert(helper, DEPOT, stack(CookieBlocks.GINGERBREAD_BLOCK, 1));
+        expect(helper, DEPOT, 1, is(CookieBlocks.ICED_GINGERBREAD_BLOCK));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mixGingerbread(GameTestHelper helper) {
+        mixer(helper, false, new FluidStack(AllFluids.HONEY.get().getSource(), 100), stack(CookieItems.COOKIE_DOUGH, 2));
+        expect(helper, DEPOT.above(), 4, is(CookieItems.GINGERBREAD_DOUGH));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void pressIcingTrim(GameTestHelper helper) {
+        BlockPos basin = DEPOT.above();
+        helper.setBlock(basin, AllBlocks.BASIN.getDefaultState());
+        insert(helper, basin, stack(Items.SUGAR, 1));
+        helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(basin), Direction.UP)
+                .fill(new FluidStack(SweetFluid.CREAM.source.get(), 100), IFluidHandler.FluidAction.EXECUTE);
+        helper.setBlock(basin.above(2), AllBlocks.MECHANICAL_PRESS.getDefaultState()
+                .setValue(com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING, Direction.EAST));
+        motor(helper, basin.above(2).east(), Direction.WEST, 256);
+        expect(helper, basin, 4, is(CookieBlocks.ICING_TRIM));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
     public static void coverInHoney(GameTestHelper helper) {
         spout(helper, AllFluids.HONEY.get().getSource());
         insert(helper, DEPOT, stack(Items.COOKIE, 1));
@@ -410,7 +471,7 @@ public final class FactoryTests {
             List<ItemStack> cookies = Sandwich.cookies(stack);
             return cookies.size() == 2 && cookies.get(0).is(CookieItems.HAUNTED_COOKIE) && ItemStack.matches(cookies.get(1), creeper);
         };
-        spout(helper, CreamFluid.SOURCE.get());
+        spout(helper, SweetFluid.CREAM.source.get());
         insert(helper, DEPOT, stack(CookieItems.HAUNTED_COOKIE, 1));
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(count(helper, DEPOT, is(CookieItems.OPEN_COOKIE_SANDWICH)) == 1, contents(helper, DEPOT)))
@@ -458,9 +519,26 @@ public final class FactoryTests {
     @GameTest(template = "empty")
     public static void recipesLoad(GameTestHelper helper) {
         var recipes = helper.getLevel().getRecipeManager();
-        long own = recipes.getRecipeIds().filter(id -> id.getNamespace().equals(CreateCookieFactory.MOD_ID)).count();
-        helper.assertValueEqual(own, 105L, "recipes loaded");
+        long own = recipes.getRecipeIds().filter(id -> id.getNamespace().equals(CreateCookieFactory.MOD_ID)
+                && !id.getPath().contains("/compat/")).count();
+        helper.assertValueEqual(own, 148L, "recipes loaded");
         helper.assertTrue(craftGiantCookie(helper).is(CookieItems.RAW_GIANT_COOKIE.asItem()), "giant cookie recipe");
+        helper.succeed();
+    }
+
+    /** Players receive every recipe when they join. */
+    @GameTest(template = "empty")
+    public static void recipesReachPlayers(GameTestHelper helper) {
+        for (RecipeHolder<?> recipe : helper.getLevel().getRecipeManager().getRecipes()) {
+            if (recipe.id().getNamespace().equals(CreateCookieFactory.MOD_ID)) {
+                RegistryFriendlyByteBuf packet = new RegistryFriendlyByteBuf(
+                        Unpooled.buffer(), helper.getLevel().registryAccess(), ConnectionType.NEOFORGE);
+                RecipeHolder.STREAM_CODEC.encode(packet, recipe);
+                RecipeHolder<?> received = RecipeHolder.STREAM_CODEC.decode(packet);
+                helper.assertValueEqual(received.value().getClass(), recipe.value().getClass(), recipe.id() + " class");
+                helper.assertValueEqual(packet.readableBytes(), 0, recipe.id() + " bytes left over");
+            }
+        }
         helper.succeed();
     }
 

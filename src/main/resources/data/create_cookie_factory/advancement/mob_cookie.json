@@ -1,0 +1,30 @@
+{
+  "parent": "create_cookie_factory:root",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:mob_cookie",
+      "components": {
+        "create_cookie_factory:mob": "minecraft:creeper"
+      }
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.mob_cookie"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.mob_cookie.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "cookie": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie"
+          }
+        ]
+      }
+    }
+  }
+}

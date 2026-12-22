@@ -1,0 +1,32 @@
+{
+  "parent": "create_cookie_factory:root",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:giant_cookie"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.giant_cookie"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.giant_cookie.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "slice": {
+      "trigger": "minecraft:default_block_use",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "create_cookie_factory:giant_cookie"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

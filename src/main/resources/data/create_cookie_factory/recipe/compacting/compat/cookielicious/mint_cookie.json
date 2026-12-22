@@ -1,0 +1,24 @@
+{
+  "type": "create:compacting",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "cookielicious"
+    }
+  ],
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:cookie_dough"
+    },
+    {
+      "item": "neapolitan:mint_leaves"
+    }
+  ],
+  "results": [
+    {
+      "id": "cookielicious:mint_cookie",
+      "count": 4
+    }
+  ]
+}

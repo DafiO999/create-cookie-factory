@@ -1,0 +1,47 @@
+{
+  "parent": "create_cookie_factory:root",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:haunted_cookie"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.winds"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.winds.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "charcoal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:charcoal_cookie"
+          }
+        ]
+      }
+    },
+    "haunted": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:haunted_cookie"
+          }
+        ]
+      }
+    },
+    "soggy": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:soggy_cookie"
+          }
+        ]
+      }
+    }
+  }
+}

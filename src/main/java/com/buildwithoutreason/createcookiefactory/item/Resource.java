@@ -1,5 +1,6 @@
 package com.buildwithoutreason.createcookiefactory.item;
 
+import com.buildwithoutreason.createcookiefactory.CookieConfig;
 import com.buildwithoutreason.createcookiefactory.effect.CookieMobEffects;
 import java.util.Comparator;
 import java.util.List;
@@ -58,6 +59,9 @@ public enum Resource {
 
     /** The bolt is for show, so it sets nothing on fire. */
     private static void strikeLightning(Object cookie, ServerLevel level, LivingEntity eater, int boost) {
+        if (!CookieConfig.LIGHTNING.get()) {
+            return;
+        }
         MobPower.monsters(level, eater, eater, LIGHTNING_RANGE).stream()
                 .min(Comparator.comparingDouble(eater::distanceToSqr)).ifPresent(monster -> {
                     LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);

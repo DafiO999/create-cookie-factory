@@ -1,0 +1,15 @@
+{
+  "values": [
+    "create_cookie_factory:cookie_bricks",
+    "create_cookie_factory:cookie_tiles",
+    "create_cookie_factory:gingerbread_block",
+    "create_cookie_factory:iced_gingerbread_block",
+    "create_cookie_factory:cookie_brick_stairs",
+    "create_cookie_factory:cookie_brick_slab",
+    "create_cookie_factory:cookie_tile_stairs",
+    "create_cookie_factory:cookie_tile_slab",
+    "create_cookie_factory:gingerbread_stairs",
+    "create_cookie_factory:gingerbread_slab",
+    "create_cookie_factory:gingerbread_wall"
+  ]
+}

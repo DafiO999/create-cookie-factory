@@ -1,0 +1,61 @@
+{
+  "parent": "create_cookie_factory:item/cookie_shield_0",
+  "overrides": [
+    {
+      "predicate": {
+        "create_cookie_factory:bites": 0.0,
+        "minecraft:blocking": 0
+      },
+      "model": "create_cookie_factory:item/cookie_shield_0"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:bites": 0.25,
+        "minecraft:blocking": 0
+      },
+      "model": "create_cookie_factory:item/cookie_shield_1"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:bites": 0.5,
+        "minecraft:blocking": 0
+      },
+      "model": "create_cookie_factory:item/cookie_shield_2"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:bites": 0.75,
+        "minecraft:blocking": 0
+      },
+      "model": "create_cookie_factory:item/cookie_shield_3"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:bites": 0.0,
+        "minecraft:blocking": 1
+      },
+      "model": "create_cookie_factory:item/cookie_shield_0_blocking"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:bites": 0.25,
+        "minecraft:blocking": 1
+      },
+      "model": "create_cookie_factory:item/cookie_shield_1_blocking"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:bites": 0.5,
+        "minecraft:blocking": 1
+      },
+      "model": "create_cookie_factory:item/cookie_shield_2_blocking"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:bites": 0.75,
+        "minecraft:blocking": 1
+      },
+      "model": "create_cookie_factory:item/cookie_shield_3_blocking"
+    }
+  ]
+}

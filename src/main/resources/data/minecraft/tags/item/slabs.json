@@ -1,0 +1,7 @@
+{
+  "values": [
+    "create_cookie_factory:cookie_brick_slab",
+    "create_cookie_factory:cookie_tile_slab",
+    "create_cookie_factory:gingerbread_slab"
+  ]
+}

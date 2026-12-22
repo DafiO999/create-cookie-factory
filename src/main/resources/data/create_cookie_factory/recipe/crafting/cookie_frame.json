@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "tag": "c:rods/wooden"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "S S",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_cookie_factory:cookie_frame"
+  }
+}

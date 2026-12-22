@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "create_cookie_factory:gingerbread_dough"
+  },
+  "result": {
+    "id": "create_cookie_factory:gingerbread"
+  }
+}

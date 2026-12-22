@@ -1,8 +1,9 @@
 package com.buildwithoutreason.createcookiefactory.item;
 
-import com.buildwithoutreason.createcookiefactory.CreamFluid;
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
+import com.buildwithoutreason.createcookiefactory.SweetFluid;
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
+import com.buildwithoutreason.createcookiefactory.block.Gumdrop;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -51,6 +53,8 @@ public final class CookieItems {
             new Item.Properties().food(CookieItem.food(1, 0.05F)), CookieEffect.NONE, 0x9A7B5C));
     public static final DeferredItem<Item> DIPPED_COOKIE = ITEMS.register("dipped_cookie", () -> new CookieItem(
             new Item.Properties().food(CookieItem.food(4, 1.6F)), CookieEffect.NONE, 0x5E3618));
+    public static final DeferredItem<Item> DUNKED_COOKIE = ITEMS.register("dunked_cookie", () -> new CookieItem(
+            new Item.Properties().food(CookieItem.food(3, 0.8F)), CookieEffect.NONE, 0xE3B27C));
     public static final DeferredItem<Item> STICKY_COOKIE = cookie("sticky_cookie", CookieEffect.STICKY, 0xF0A92E);
     public static final DeferredItem<Item> CINDER_COOKIE = cookie("cinder_cookie", CookieEffect.CINDER, 0x9C3B2C);
     public static final DeferredItem<Item> CARDBOARD_COOKIE = cookie("cardboard_cookie", CookieEffect.CARDBOARD, 0xB58A5E);
@@ -69,7 +73,38 @@ public final class CookieItems {
     public static final DeferredItem<BlockItem> RAW_GIANT_COOKIE = ITEMS.registerSimpleBlockItem(CookieBlocks.RAW_GIANT_COOKIE);
     public static final DeferredItem<BlockItem> GIANT_COOKIE = ITEMS.registerSimpleBlockItem(CookieBlocks.GIANT_COOKIE);
     public static final DeferredItem<BucketItem> CREAM_BUCKET = ITEMS.register("cream_bucket", () -> new BucketItem(
-            CreamFluid.SOURCE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+            SweetFluid.CREAM.source.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<BucketItem> COOKIE_MILK_BUCKET = ITEMS.register("cookie_milk_bucket", () -> new BucketItem(
+            SweetFluid.COOKIE_MILK.source.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<BlockItem> TALL_GLASS = ITEMS.registerSimpleBlockItem(CookieBlocks.TALL_GLASS);
+    public static final DeferredItem<Item> GLASS_OF_COOKIE_MILK =
+            ITEMS.register("glass_of_cookie_milk", () -> new CookieMilkItem(new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> COOKIE_STAND = ITEMS.registerSimpleBlockItem(CookieBlocks.COOKIE_STAND);
+    public static final DeferredItem<BlockItem> COOKIE_JAR = ITEMS.registerSimpleBlockItem(CookieBlocks.COOKIE_JAR);
+    public static final DeferredItem<BlockItem> COOKIE_FRAME = ITEMS.registerSimpleBlockItem(CookieBlocks.COOKIE_FRAME);
+    public static final DeferredItem<BlockItem> COOKIE_TROPHY =
+            ITEMS.registerSimpleBlockItem(CookieBlocks.COOKIE_TROPHY, new Item.Properties().rarity(Rarity.EPIC));
+    public static final DeferredItem<BlockItem> OVEN_TIMER = ITEMS.registerSimpleBlockItem(CookieBlocks.OVEN_TIMER);
+    public static final DeferredItem<BlockItem> NEON_COOKIE_SIGN = ITEMS.registerSimpleBlockItem(CookieBlocks.NEON_COOKIE_SIGN);
+    public static final DeferredItem<BlockItem> COOKIE_CUSHION = ITEMS.registerSimpleBlockItem(CookieBlocks.COOKIE_CUSHION);
+    public static final DeferredItem<Item> BAKERS_HAT = ITEMS.register("bakers_hat", () -> new HeadwearItem(new Item.Properties()));
+    public static final DeferredItem<Item> COOKIE_MONOCLE = ITEMS.register("cookie_monocle", () -> new HeadwearItem(new Item.Properties()));
+    public static final DeferredItem<Item> COOKIE_SHIELD = ITEMS.register("cookie_shield", () -> new CookieShieldItem(new Item.Properties()));
+
+    public static final DeferredItem<Item> GINGERBREAD_DOUGH = ITEMS.registerSimpleItem("gingerbread_dough");
+    public static final DeferredItem<Item> GINGERBREAD =
+            ITEMS.registerSimpleItem("gingerbread", new Item.Properties().food(CookieItem.food(2, 1.6F)));
+
+    static {
+        Stream.of(CookieBlocks.COOKIE_BRICKS, CookieBlocks.COOKIE_BRICK_STAIRS, CookieBlocks.COOKIE_BRICK_SLAB, CookieBlocks.COOKIE_TILES,
+                CookieBlocks.COOKIE_TILE_STAIRS, CookieBlocks.COOKIE_TILE_SLAB, CookieBlocks.GINGERBREAD_BLOCK, CookieBlocks.ICED_GINGERBREAD_BLOCK,
+                CookieBlocks.GINGERBREAD_STAIRS, CookieBlocks.GINGERBREAD_SLAB, CookieBlocks.GINGERBREAD_WALL, CookieBlocks.ICING_TRIM)
+                .forEach(ITEMS::registerSimpleBlockItem);
+        for (Gumdrop flavor : Gumdrop.values()) {
+            ITEMS.registerSimpleBlockItem(CookieBlocks.GUMDROP_LAMPS.get(flavor));
+        }
+    }
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () ->
             CreativeModeTab.builder()
@@ -132,6 +167,11 @@ public final class CookieItems {
     /** Finished cookies that can wear a chocolate coat; the plain dipped cookie is an item of its own. */
     public static List<Item> dippable() {
         return Stream.of(finishedCookies()).filter(item -> item != Items.COOKIE && item != DIPPED_COOKIE.get()).toList();
+    }
+
+    /** Finished cookies that show the milk they were dunked in; the plain dunked cookie is an item of its own. */
+    public static List<Item> dunkable() {
+        return Stream.of(finishedCookies()).filter(item -> item != Items.COOKIE && item != DUNKED_COOKIE.get()).toList();
     }
 
     public static void register(IEventBus modBus) {

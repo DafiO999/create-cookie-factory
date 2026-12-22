@@ -1,3 +1,6 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 plugins {
     id 'java'
     id 'net.neoforged.moddev'
@@ -5,7 +8,17 @@ plugins {
 
 group = 'com.buildwithoutreason.createcookiefactory'
 version = providers.gradleProperty('modVersion').get()
-base.archivesName = 'create-cookie-factory-neoforge-1.21.1'
+
+// Create changes its API and recipe format in patch releases, so every release in this file gets its own JAR.
+def createReleases = new Properties()
+file('gradle/create-versions.properties').withReader { createReleases.load(it) }
+def patchOf = { String version -> version.tokenize('.').last() as int }
+def createVersions = createReleases.stringPropertyNames().sort(false, patchOf)
+def createVersion = providers.gradleProperty('createVersion').get()
+if (!(createVersion in createVersions)) {
+    throw new GradleException("createVersion must be one of ${createVersions.join(', ')}, not ${createVersion}")
+}
+base.archivesName = "create-cookie-factory-neoforge-1.21.1-create-${createVersion}"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
@@ -17,8 +30,22 @@ repositories {
     }
 }
 
-def create = "maven.modrinth:create:${providers.gradleProperty('createVersion').get()}"
+def createModule = { String version -> "maven.modrinth:create:${createReleases[version]}" }
+def create = createModule(createVersion)
 def jei = "maven.modrinth:jei:${providers.gradleProperty('jeiVersion').get()}"
+
+// -PwithMods adds the mods that Cookie Factory works with to the client and the game tests.
+def compatMods = []
+if (project.hasProperty('withMods')) {
+    def versions = new Properties()
+    file('gradle/compat-mods.properties').withReader { versions.load(it) }
+    versions.each { mod, value ->
+        def (version, needs) = value.tokenize() + [createVersion]
+        if (patchOf(needs) <= patchOf(createVersion)) {
+            compatMods << "maven.modrinth:${mod}:${version}"
+        }
+    }
+}
 
 configurations {
     // Mods copied into the run folders, not put on the classpath.
@@ -26,10 +53,20 @@ configurations {
 }
 
 // Create packs Flywheel, Ponder and Registrate inside its JAR. The compiler needs them next to Create.
-def createJar = configurations.detachedConfiguration(dependencies.create(create)).tap { transitive = false }
-def createLibraries = files(provider { zipTree(createJar.singleFile).matching { include 'META-INF/jarjar/*.jar' }.files })
+def createFiles = createVersions.collectEntries { version ->
+    def jar = configurations.detachedConfiguration(dependencies.create(createModule(version))).tap { transitive = false }
+    [version, jar + files(provider { zipTree(jar.singleFile).matching { include 'META-INF/jarjar/*.jar' }.files })]
+}
+
+// src/compat/<part>/<Create version> holds the code that differs. A folder serves its version and later ones, up to the next.
+def compatSources = { String version ->
+    file('src/compat').listFiles().sort().collect { part ->
+        part.listFiles().findAll { patchOf(it.name) <= patchOf(version) }.max { patchOf(it.name) }
+    }
+}
 
 sourceSets {
+    main.java.srcDirs compatSources(createVersion)
     // Game tests run in development only and stay out of the released JAR.
     gametest {
         compileClasspath += main.output + main.compileClasspath
@@ -38,11 +75,11 @@ sourceSets {
 }
 
 dependencies {
-    compileOnly create
-    compileOnly createLibraries
+    compileOnly createFiles[createVersion]
     compileOnly jei
     runMods create
     runMods jei
+    compatMods.each { runMods it }
 }
 
 neoForge {
@@ -66,7 +103,7 @@ neoForge {
         }
         gameTestServer {
             type = 'gameTestServer'
-            gameDirectory = project.file('run/gametest')
+            gameDirectory = project.file("run/gametest/${createVersion}")
             systemProperty 'neoforge.enabledGameTestNamespaces', 'create_cookie_factory'
         }
     }
@@ -83,7 +120,7 @@ def syncServerMods = tasks.register('syncServerMods', Sync) {
 }
 def syncGameTestMods = tasks.register('syncGameTestMods', Sync) {
     from(configurations.runMods) { exclude 'jei-*' }
-    into 'run/gametest/mods'
+    into "run/gametest/${createVersion}/mods"
 }
 tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn syncGameTestMods }
 tasks.matching { it.name == 'runClient' }.configureEach { dependsOn syncClientMods }
@@ -94,12 +131,77 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
-def metadata = [modVersion: project.version]
-tasks.named('processResources', ProcessResources) {
-    inputs.properties metadata
-    filesMatching('META-INF/neoforge.mods.toml') { expand metadata }
+// The generated recipes use the format of Create 6.0.7 and later. Earlier releases only read their own.
+def writeRecipesFor = { File resources, int patch ->
+    if (patch >= 7) {
+        return
+    }
+    def olderResult = { Map result ->
+        def item = result.remove('id')
+        [item: patch == 0 ? item : [id: item]] + result
+    }
+    def olderFluid = { Map fluid ->
+        switch (fluid.type) {
+            case 'neoforge:tag': return [type: 'fluid_tag', fluid_tag: fluid.tag, amount: fluid.amount]
+            case 'neoforge:single': return [type: 'fluid_stack', fluid: fluid.fluid, amount: fluid.amount]
+            default: return fluid
+        }
+    }
+    def convert
+    convert = { Map recipe ->
+        recipe.ingredients = recipe.ingredients?.collect(olderFluid)
+        if (patch < 3) {
+            recipe.results = recipe.results?.collect { it.containsKey('amount') ? it : olderResult(it) }
+            recipe.transitional_item = recipe.transitional_item?.with(olderResult)
+        }
+        recipe.sequence?.each(convert)
+        recipe.values().removeIf { it == null }
+    }
+    fileTree(resources).matching { include 'data/create_cookie_factory/recipe/**/*.json' }.each { file ->
+        def recipe = new JsonSlurper().parse(file)
+        if (recipe.containsKey('results')) {
+            convert(recipe)
+            file.text = JsonOutput.prettyPrint(JsonOutput.toJson(recipe)) + '\n'
+        }
+    }
 }
 
-tasks.named('jar', Jar) {
+def resourcesFor = { ProcessResources task, String version ->
+    // The newest JAR also accepts later 6.0 releases. The others accept only their own.
+    def next = version == createVersions.last() ? '6.1' : "6.0.${patchOf(version) + 1}"
+    def metadata = [modVersion: project.version, createRange: "[${version},${next})"]
+    task.inputs.properties metadata
+    task.filesMatching('META-INF/neoforge.mods.toml') { expand metadata }
+    task.doLast { writeRecipesFor(task.destinationDir, patchOf(version)) }
+}
+
+tasks.withType(Jar).configureEach {
     from 'LICENSE'
+}
+tasks.named('processResources', ProcessResources) { resourcesFor(it, createVersion) }
+
+// ./gradlew releaseJars collects the JAR of every Create release into build/release.
+def releaseJars = tasks.register('releaseJars', Sync) {
+    group = 'build'
+    description = 'Builds one JAR per Create release into build/release, removing stale ones.'
+    from tasks.named('jar')
+    into layout.buildDirectory.dir('release')
+}
+(createVersions - createVersion).each { version ->
+    def compile = tasks.register("compileCreate${version}", JavaCompile) {
+        source fileTree('src/main/java'), compatSources(version)
+        classpath = sourceSets.main.compileClasspath - createFiles[createVersion] + createFiles[version]
+        destinationDirectory = layout.buildDirectory.dir("classes/create/${version}")
+        javaCompiler = javaToolchains.compilerFor(java.toolchain)
+    }
+    def resources = tasks.register("processCreate${version}Resources", ProcessResources) {
+        from sourceSets.main.resources
+        into layout.buildDirectory.dir("resources/create/${version}")
+        resourcesFor(it, version)
+    }
+    def jar = tasks.register("jarCreate${version}", Jar) {
+        archiveBaseName = "create-cookie-factory-neoforge-1.21.1-create-${version}"
+        from compile.flatMap { it.destinationDirectory }, resources
+    }
+    releaseJars.configure { from jar }
 }

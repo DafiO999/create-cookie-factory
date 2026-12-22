@@ -1,0 +1,22 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:cookie_crumbs"
+    },
+    {
+      "item": "create_cookie_factory:cookie_crumbs"
+    },
+    {
+      "type": "neoforge:tag",
+      "amount": 250,
+      "tag": "c:milk"
+    }
+  ],
+  "results": [
+    {
+      "amount": 250,
+      "id": "create_cookie_factory:cookie_milk"
+    }
+  ]
+}

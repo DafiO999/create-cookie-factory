@@ -2,7 +2,7 @@
   "type": "create:mixing",
   "ingredients": [
     {
-      "tag": "c:flours/wheat"
+      "tag": "create_cookie_factory:flour"
     },
     {
       "item": "minecraft:sugar"

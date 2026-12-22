@@ -1,0 +1,25 @@
+{
+  "parent": "create_cookie_factory:root",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:fortune_cookie"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.fortune"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.fortune.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fortune": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:fortune_cookie"
+        }
+      }
+    }
+  }
+}

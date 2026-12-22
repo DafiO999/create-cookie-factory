@@ -1,0 +1,18 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:tall_glass"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "create_cookie_factory:cookie_milk"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:glass_of_cookie_milk"
+    }
+  ]
+}

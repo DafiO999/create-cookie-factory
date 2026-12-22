@@ -5,6 +5,7 @@
     "create_cookie_factory:haunted_cookie",
     "create_cookie_factory:soggy_cookie",
     "create_cookie_factory:dipped_cookie",
+    "create_cookie_factory:dunked_cookie",
     "create_cookie_factory:sticky_cookie",
     "create_cookie_factory:cinder_cookie",
     "create_cookie_factory:cardboard_cookie",

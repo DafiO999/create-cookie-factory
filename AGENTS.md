@@ -6,12 +6,24 @@ Tested from the repository root with Minecraft 1.21.1, NeoForge 21.1.265, Create
 JAVA_HOME=/usr/lib/jvm/java-25-openjdk ./tools/hidden-client
 ```
 
-Create and JEI come from Modrinth's Maven at the versions in `gradle.properties`. `runClient` copies both into `run/client/mods/`; `runServer` copies only Create into `run/server/mods/`.
+Each Create release has its own JAR. `gradle/create-versions.properties` lists them with their Modrinth version numbers; `./gradlew releaseJars` builds them all into `build/release/`. To support a new Create release, add it there, to the README's Download table and to the badge, and make it `createVersion` in `gradle.properties`. The last one listed accepts later 6.0 releases, every other JAR only its own. CI reads the same file.
 
-Everything under `src/main/resources/data`, and the models, blockstates and English text under `assets`, is generated. Edit `tools/generate-data.py`, then run `python3 -I tools/generate-data.py` from the repository root. Textures and the icon are drawn by `tools/make-art.py` the same way.
+`-PcreateVersion=6.0.6` makes `runClient`, `runServer`, `runGameTestServer` and `./tools/hidden-client` use another Create release. Code that compiles against every release can still fail at runtime, so run the game tests on each one a change could affect.
+
+Code that differs between Create releases is in `src/compat/<part>/<Create version>/`. A folder serves that version and later ones, up to the next folder. The generated recipes use the format of Create 6.0.7 and later; `writeRecipesFor` in `build.gradle` rewrites them for earlier releases.
+
+Create and JEI come from Modrinth's Maven, JEI at the version in `gradle.properties`. `runClient` copies both into `run/client/mods/`; `runServer` copies only Create into `run/server/mods/`.
+
+Everything under `src/main/resources/data`, and the models, blockstates, `sounds.json` and English text under `assets`, is generated. Edit `tools/generate-data.py`, then run `python3 -I tools/generate-data.py` from the repository root. Textures and the icon are drawn by `tools/make-art.py` the same way.
 
 Run the game tests with `JAVA_HOME=/usr/lib/jvm/java-25-openjdk ./gradlew runGameTestServer`. They live in `src/gametest`, run Create's real machines and stay out of the released JAR. They can't see client-side movement (climbing, sliding, bouncing), so check that in the hidden client.
 
 A resource cookie is listed in three places that must match: `Resource.java` (effect), `RESOURCES` in `tools/generate-data.py` (recipe and text) and `STUDS` in `tools/make-art.py` (texture). A mob's power comes from the `MOBS` table in `tools/generate-data.py`; a game test fails if a vanilla mob has none.
 
+Support for other mods is data in the "Other mods" part of `tools/generate-data.py`: recipes under `recipe/<kind>/compat/<mod ID>/` that load only next to their mod, and optional tag entries. No code names another mod. Test it with `./gradlew runGameTestServer -PwithMods`, which loads the mods in `gradle/compat-mods.properties`; without it, `CompatTests` only checks that nothing breaks. `-PwithMods` works for `runClient` too. Errors about those mods' own recipes in the log are theirs.
+
+Settings are in `CookieConfig`, with their names and hints in `SETTINGS` in `tools/generate-data.py`. An effect from a cookie goes through `MobPower.give`, which applies the duration setting.
+
 Create's machines only read a recipe's fixed result. Recipes that must keep what is in the input, such as a mob or a fortune, implement `KeepsContents`.
+
+Releases: set `modVersion` in `gradle.properties`, add its `## X.Y.Z` section to `CHANGELOG.md` and merge to `main`. Once the maintainer says the version is ready, push the tag `vX.Y.Z` on the merge commit. CI then publishes one file per Create release on GitHub Releases and CurseForge. Check the JARs locally with `.github/scripts/curseforge_upload.py --verify` after `./gradlew releaseJars`. The CurseForge token is kept in the ignored `.env` as `CURSEFORGE_TOKEN`; never commit it or print it.

@@ -1,0 +1,25 @@
+{
+  "parent": "create_cookie_factory:root",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:crumb_cookie"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.crumbs"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.crumbs.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "cookie": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:crumb_cookie"
+        }
+      }
+    }
+  }
+}

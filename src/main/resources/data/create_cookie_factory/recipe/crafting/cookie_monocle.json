@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "tag": "c:nuggets/gold"
+    },
+    "P": {
+      "tag": "c:glass_panes/colorless"
+    },
+    "S": {
+      "tag": "c:strings"
+    }
+  },
+  "pattern": [
+    " N ",
+    "NPN",
+    " NS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_cookie_factory:cookie_monocle"
+  }
+}

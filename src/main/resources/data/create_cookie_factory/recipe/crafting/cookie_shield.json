@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "tag": "c:leathers"
+    },
+    "G": {
+      "item": "create_cookie_factory:giant_cookie"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "LGL",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_cookie_factory:cookie_shield"
+  }
+}

@@ -30,6 +30,11 @@ public final class CookieComponents {
             COMPONENTS.registerComponentType("dipped", builder -> builder
                     .persistent(Codec.unit(Unit.INSTANCE))
                     .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
+    /** Held in cookie milk for just long enough. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> DUNKED =
+            COMPONENTS.registerComponentType("dunked", builder -> builder
+                    .persistent(Codec.unit(Unit.INSTANCE))
+                    .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
     /** A message someone put into a fortune cookie. Without one, eating it picks a fortune. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Component>> FORTUNE =
             COMPONENTS.registerComponentType("fortune", builder -> builder

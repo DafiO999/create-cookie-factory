@@ -9,6 +9,19 @@
         "create_cookie_factory:dipped": 1
       },
       "model": "create_cookie_factory:item/lapis_cookie_dipped"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:dunked": 1
+      },
+      "model": "create_cookie_factory:item/lapis_cookie_dunked"
+    },
+    {
+      "predicate": {
+        "create_cookie_factory:dipped": 1,
+        "create_cookie_factory:dunked": 1
+      },
+      "model": "create_cookie_factory:item/lapis_cookie_dipped_dunked"
     }
   ]
 }

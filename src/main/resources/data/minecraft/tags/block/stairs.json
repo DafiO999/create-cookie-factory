@@ -1,0 +1,7 @@
+{
+  "values": [
+    "create_cookie_factory:cookie_brick_stairs",
+    "create_cookie_factory:cookie_tile_stairs",
+    "create_cookie_factory:gingerbread_stairs"
+  ]
+}
