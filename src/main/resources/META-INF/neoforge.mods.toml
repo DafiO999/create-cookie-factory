@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "create_cookie_factory"
+version = "${modVersion}"
+displayName = "Create: Cookie Factory"
+authors = "BuildWithoutreason"
+description = "Bake all kinds of cookies on Create production lines."
+logoFile = "icon.png"
+logoBlur = false
+
+[[dependencies.create_cookie_factory]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.create_cookie_factory]]
+modId = "create"
+type = "required"
+versionRange = "[6.0.10,6.1)"
+ordering = "AFTER"
+side = "BOTH"

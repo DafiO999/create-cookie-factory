@@ -1,0 +1,80 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev'
+}
+
+group = 'com.buildwithoutreason.createcookiefactory'
+version = providers.gradleProperty('modVersion').get()
+base.archivesName = 'create-cookie-factory-neoforge-1.21.1'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+def create = "maven.modrinth:create:${providers.gradleProperty('createVersion').get()}"
+def jei = "maven.modrinth:jei:${providers.gradleProperty('jeiVersion').get()}"
+
+configurations {
+    // Mods copied into the run folders, not put on the classpath.
+    runMods { transitive = false }
+}
+
+dependencies {
+    compileOnly create
+    runMods create
+    runMods jei
+}
+
+neoForge {
+    version = providers.gradleProperty('neoForgeVersion').get()
+
+    mods {
+        create_cookie_factory {
+            sourceSet sourceSets.main
+        }
+    }
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+        }
+    }
+}
+
+// FML loads these mods (and the libraries packed inside Create) from the run's mods folder.
+def syncClientMods = tasks.register('syncClientMods', Sync) {
+    from configurations.runMods
+    into 'run/client/mods'
+}
+def syncServerMods = tasks.register('syncServerMods', Sync) {
+    from(configurations.runMods) { exclude 'jei-*' }
+    into 'run/server/mods'
+}
+tasks.matching { it.name == 'runClient' }.configureEach { dependsOn syncClientMods }
+tasks.matching { it.name == 'runServer' }.configureEach { dependsOn syncServerMods }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+def metadata = [modVersion: project.version]
+tasks.named('processResources', ProcessResources) {
+    inputs.properties metadata
+    filesMatching('META-INF/neoforge.mods.toml') { expand metadata }
+}
+
+tasks.named('jar', Jar) {
+    from 'LICENSE'
+}
