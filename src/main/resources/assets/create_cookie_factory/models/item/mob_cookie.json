@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_cookie_factory:item/mob_cookie_base",
+    "layer1": "create_cookie_factory:item/mob_cookie_spots",
+    "layer2": "create_cookie_factory:item/mob_cookie_face"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "create_cookie_factory:dipped": 1
+      },
+      "model": "create_cookie_factory:item/mob_cookie_dipped"
+    }
+  ]
+}

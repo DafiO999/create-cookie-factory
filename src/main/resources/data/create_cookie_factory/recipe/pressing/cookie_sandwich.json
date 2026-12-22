@@ -1,0 +1,13 @@
+{
+  "type": "create_cookie_factory:sandwich_pressing",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:open_cookie_sandwich"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:cookie_sandwich"
+    }
+  ]
+}

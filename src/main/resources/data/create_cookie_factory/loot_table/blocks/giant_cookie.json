@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "create_cookie_factory:giant_cookie"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "create_cookie_factory:giant_cookie",
+          "properties": {
+            "bites": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "create_cookie_factory:blocks/giant_cookie"
+}

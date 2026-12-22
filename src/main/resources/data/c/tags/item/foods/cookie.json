@@ -1,0 +1,17 @@
+{
+  "values": [
+    "create_cookie_factory:charcoal_cookie",
+    "create_cookie_factory:mob_cookie",
+    "create_cookie_factory:haunted_cookie",
+    "create_cookie_factory:soggy_cookie",
+    "create_cookie_factory:dipped_cookie",
+    "create_cookie_factory:sticky_cookie",
+    "create_cookie_factory:cinder_cookie",
+    "create_cookie_factory:cardboard_cookie",
+    "create_cookie_factory:fortune_cookie",
+    "create_cookie_factory:study_cookie",
+    "create_cookie_factory:redstone_cookie",
+    "create_cookie_factory:clockwork_cookie",
+    "create_cookie_factory:crumb_cookie"
+  ]
+}

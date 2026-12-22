@@ -1,0 +1,15 @@
+{
+  "type": "create:crushing",
+  "processing_time": 100,
+  "ingredients": [
+    {
+      "tag": "create_cookie_factory:cookies"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:cookie_crumbs",
+      "count": 2
+    }
+  ]
+}

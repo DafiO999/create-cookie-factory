@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_cookie_factory:block/raw_giant_cookie"
+    }
+  }
+}

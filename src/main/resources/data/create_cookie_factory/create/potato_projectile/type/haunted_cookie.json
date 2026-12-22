@@ -1,0 +1,20 @@
+{
+  "items": [
+    "create_cookie_factory:haunted_cookie"
+  ],
+  "damage": 4,
+  "knockback": 0.3,
+  "reload_ticks": 10,
+  "render_mode": {
+    "type": "create:tumble"
+  },
+  "sound_pitch": 1.3,
+  "velocity_multiplier": 1.4,
+  "on_entity_hit": {
+    "type": "create:potion_effect",
+    "effect": "minecraft:darkness",
+    "level": 1,
+    "ticks": 100,
+    "recoverable": false
+  }
+}

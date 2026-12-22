@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "bites=0": {
+      "model": "create_cookie_factory:block/giant_cookie_0"
+    },
+    "bites=1": {
+      "model": "create_cookie_factory:block/giant_cookie_1"
+    },
+    "bites=2": {
+      "model": "create_cookie_factory:block/giant_cookie_2"
+    },
+    "bites=3": {
+      "model": "create_cookie_factory:block/giant_cookie_3"
+    },
+    "bites=4": {
+      "model": "create_cookie_factory:block/giant_cookie_4"
+    },
+    "bites=5": {
+      "model": "create_cookie_factory:block/giant_cookie_5"
+    },
+    "bites=6": {
+      "model": "create_cookie_factory:block/giant_cookie_6"
+    }
+  }
+}

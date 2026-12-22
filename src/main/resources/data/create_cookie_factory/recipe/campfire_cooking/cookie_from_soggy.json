@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0,
+  "ingredient": {
+    "item": "create_cookie_factory:soggy_cookie"
+  },
+  "result": {
+    "id": "minecraft:cookie"
+  }
+}
