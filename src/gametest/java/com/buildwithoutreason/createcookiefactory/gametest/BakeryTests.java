@@ -278,6 +278,7 @@ public final class BakeryTests {
         helper.setBlock(seat, cushion);
         Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, seat);
         SeatBlock.sitDown(helper.getLevel(), helper.absolutePos(seat), villager);
+        centerSeat(helper, seat, villager);
         MechanicalBearingBlockEntity bearing = helper.getBlockEntity(SPOT);
         helper.runAfterDelay(20, bearing::assemble);
         helper.runAfterDelay(40, () -> {
@@ -292,12 +293,24 @@ public final class BakeryTests {
             player.stopRiding();
             ride.addSittingPassenger(villager, 0);
         });
-        helper.runAfterDelay(60, bearing::disassemble);
+        helper.runAfterDelay(60, () -> {
+            bearing.disassemble();
+            centerSeat(helper, seat, villager);
+        });
         helper.runAfterDelay(70, () -> {
             helper.assertBlockPresent(cushion, seat);
             helper.assertTrue(villager.getVehicle() instanceof SeatEntity, "the villager still sits after the ride");
             helper.succeed();
         });
+    }
+
+    /**
+     * Create rounds a seat's place to a float. More than 8 million blocks out, where game tests may run, that can put the
+     * seat beside its block, and it then drops whoever sits on it.
+     */
+    private static void centerSeat(GameTestHelper helper, BlockPos seat, Villager villager) {
+        helper.assertTrue(villager.getVehicle() instanceof SeatEntity, "the villager sits down");
+        villager.getVehicle().setPos(Vec3.atBottomCenterOf(helper.absolutePos(seat)));
     }
 
     // The counter
