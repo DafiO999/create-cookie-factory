@@ -489,7 +489,7 @@ FACE_COLORS = {"w": "#ffffff", "k": "#20110c", "p": (255, 105, 110, 105)}
 
 
 def face() -> Image.Image:
-    """The face with a faint glow around it, which keeps it readable on black mobs such as the Enderman."""
+    """The face for mobs from other mods. Its faint glow keeps it readable on black ones."""
     image, lines = paint(FACE, FACE_COLORS, 6), rows(FACE)
     for y, line in enumerate(lines):
         for x, key in enumerate(line):
@@ -497,6 +497,136 @@ def face() -> Image.Image:
                 spot = (x + dx, y + 6 + dy)
                 if key in "wk" and image.getpixel(spot)[3] == 0:
                     image.putpixel(spot, (255, 236, 210, 62))
+    return image
+
+
+# The faces of the vanilla mobs: the main color, more colors, and nine rows of the cookie's surface from the top. A row of
+# six is the left half of a symmetric one. Dots are bare dough.
+SHARED = colors("w#ffffff k#1a1412")
+MOBS = {
+    "allay": ("#55dff8", "l#a9f6ff d#2fb5dd", "llllll|.lllll|......|...ww.|...ww.|...ww.|......|......|..dddd"),
+    "armadillo": ("#b56a63", "d#8a4a48 l#d99a90", "......|d.....|dd....|...k..|...k..|...lll|....ll|....lk|....ll"),
+    "axolotl": ("#f9bfe0", "g#d8487f e#35106b m#cf6aa5 p#ec97c7", "......|g.....|......|g.....|.ee...|g....m|......|.p....|...ppp"),
+    "bat": ("#4a3b33", "d#2d231e p#8a5f86", ".pp...|.pp...|.pd...|......|..kk..|....pp|.....k|...w..|...d.."),
+    "bee": ("#f3c23f", "d#c07a26 e#2a2531 c#7fd8e0", "...e..|...e..|......|.d....|..ec..|..ee..|..ee..|..ee..|..dddd"),
+    "blaze": ("#f2b230", "l#ffe56b d#c56a12 e#4a1f08", "llllll|.lllll|..l..l|......|..dee.|..dew.|......|..dddd|...ddd"),
+    "bogged": ("#cfb074", "g#4d6b1d h#6d8f2c e#4a3d22 r#d8432f b#b98f6a",
+               "ggrrgghggbgg|ghgrrgggbbbg|gg.gg..gh.gg|h..g....g..g|...ee..ee...|.....ee.....|.g..........|g..eeeeee..g|....g..g...."),
+    "breeze": ("#8f87c9", "l#c3bde8 d#46457e y#f4e36b", "......|.lllll|..l...|dddddd|dwwwdd|ddwydd|dddddd|.l....|..l..."),
+    "camel": ("#e2a24a", "d#b5742c l#f3c77c", "......|dd....|.d....|......|..ddk.|......|...lll|...ldl|...lll"),
+    "cat": ("#2f2c37", "e#57525f g#b9dc3c p#f0a0a6 s#f4f1ef", "......|ee....|.e....|......|..gk..|......|...sss|...ssp|....ss"),
+    "cave_spider": ("#1f5a66", "d#123c46 r#f02020 q#7a0d0d b#a9bdb4", "......|..q...|....q.|.q.rr.|...rr.|......|..d.d.|...b..|...b.."),
+    "chicken": ("#f7f7f5", "y#efb13c d#c07f22 r#e2302a", "......|......|......|...k..|...kyy|...yyy|...ddd|....rr|....rr"),
+    "cod": ("#c9a67c", "l#ecdab8 d#94704b o#6d4c30", "dddddd|dddddd|.d..d.|.kw...|.kk...|....oo|llllll|llllll|llllll"),
+    "cow": ("#4f382a", "s#ece7e2 g#c4bbac p#e6d0c6 d#6a5348", "....ss|g...ss|.g..ss|..kw..|......|...ppp|...pdp|...ppp|....dd"),
+    "creeper": ("#52b53c", "l#8fe07a d#2f7d28 e#0c160c", "l..d..|.l.d.l|d..ee.|..lee.|l..d.e|d..lee|.l.dee|l..le.|..d..."),
+    "dolphin": ("#8a9bb0", "l#d6dfe7 d#61738b", "......|.d....|......|.kw...|.kk...|...ddd|..llll|..lldd|..llll"),
+    "donkey": ("#7d6a5c", "d#54453b m#ddd4ca", ".dd...|.dd...|......|..kw..|......|...mmm|...mdm|...mmm|...ddd"),
+    "drowned": ("#36748a", "d#285750 e#a4fbe6 t#46cfd6", "dddddd|dddddd|dddddd|dd..dd|d..eet|d...tt|d...ee|dd.eee|..dttt"),
+    "elder_guardian": ("#cdc8b4", "d#8f8a78 o#8e86c4 p#e0857a e#f6e3d8", "...o..|.o....|...ddd|..deee|..deep|..deep|...ddd|.o....|...o.."),
+    "ender_dragon": ("#221f26", "l#4a4450 p#d63bff q#f8b8ff", "...l..|.l....|..l..l|..pp..|...pq.|......|......|..pqqq|......"),
+    "enderman": ("#1b1820", "l#322b3b p#d03bff q#f8b8ff", "......|.l....|...l..|......|..qpq.|......|.l....|......|...l.."),
+    "endermite": ("#574070", "l#7b5c9a d#35244a p#d77bf0", "......|.d..d.|...l..|.l....|..pk..|..kk..|.d..d.|....ll|......"),
+    "evoker": ("#949c9c", "b#2f3333 g#2e8a42 n#737c7c d#7d8585 y#e8c04a", "......|......|......|..bbb.|...wgn|..d..n|..dd.n|..ddnn|..yydn"),
+    "fox": ("#ec7d20", "c#f9f1ea d#b9531a", "......|.d....|.dd...|......|..kw..|..kw..|cccccc|ccccck|cccccc"),
+    "frog": ("#d0703e", "l#efc084 e#e79560 y#e3d24f d#9c4522", "......|.eee..|.kky..|.eee..|......|......|dddddd|.lllll|..llll"),
+    "ghast": ("#f3efef", "g#7f7b7c t#cfc3c9", "......|...t..|......|..ggg.|...t..|...t..|......|....gg|......"),
+    "giant": ("#5a8f45", "l#7fae62 d#3f6d31", "dddddd|ddd..l|dd.lll|d..lll|d..kkl|d....d|dd....|dd.ddd|..d..."),
+    "glow_squid": ("#2fa39c", "d#14676a c#b0ffd8", "dddddddddddd|dd.......cdd|d...c......d|d.ck....kc.d|d.cc....cc.d|d...........|d..c....c..d|dd......c.dd|..dddddddd.."),
+    "goat": ("#efece6", "h#9c9082 e#c4b7a5 n#6b5d50 y#d8b24a d#d3c8b8", "...hh.|...hh.|ee.h..|......|..yk..|......|....dd|....nd|....ww"),
+    "guardian": ("#5f8f84", "d#3d6a60 o#f28030 p#d0455a e#f6e3d8", "...o..|.o....|...ddd|..deee|..deep|..deep|...ddd|.o....|...o.."),
+    "hoglin": ("#e09468", "d#b5683f t#f7f0df n#7a3a2a e#c97850 m#43434c", "....mm|....mm|ee...m|..wk..|......|...ddd|.t.dnd|.t.ddd|..t..."),
+    "horse": ("#a5622f", "d#3a2416 m#7a4422 s#fbf6ef", "....dd|d...dd|.....s|..kw.s|..kk.s|.....s|...mmm|...mkm|...mmm"),
+    "husk": ("#7a6c56", "l#d2b572 d#554936", "llllll|lll...|ld....|d.....|d..kk.|d....d|dd....|dd.ddd|..d..."),
+    "illusioner": ("#949c9c", "b#2f3333 g#2e8a42 n#737c7c d#7d8585 h#2467b4 o#7fb8f0", "hhhhoh|hohhhh|hhhhhh|h.bbb.|h..wgn|h.d..n|h.dd.n|hhddnn|..hhdn"),
+    "iron_golem": ("#dccfbe", "b#8a6b55 r#c0213c e#4a2a24 n#bda58d v#6f9440", "...v..|..v...|......|..bbbb|..er..|.....n|.....n|.v...n|..v..."),
+    "llama": ("#ead7b4", "d#bf9f77 l#fbf3de n#6d533d", ".dd...|.dd...|......|..kw..|......|...lll|...lnl|...lll|...lnn"),
+    "magma_cube": ("#4a0f0a", "o#ff5a12 y#ffd83d r#8a2410", "r..r..|..r..r|......|..ooo.|..yyy.|......|r..r..|..rr..|...oyy"),
+    "mooshroom": ("#c01d20", "s#e3dedb g#c4bbac p#e6d0c6 d#7a2a2a", "...sss|g.s.ss|.g..s.|..kw..|......|...ppp|...pdp|...ppp|....dd"),
+    "mule": ("#6a3420", "d#3c1a10 m#ad8262", ".dd...|.dd...|......|..kw..|......|...mmm|...mdm|...mmm|...ddd"),
+    "ocelot": ("#f0c55c", "d#b5793a g#3f8f45 l#fdeaa8 p#d98a7a", "......|dd.d..|.d..d.|......|..wg..|.d....|...lll|...llp|....ll"),
+    "panda": ("#f7f5f0", "e#1f1d24 g#c9c4c0", "ee....|ee....|e..ee.|..eee.|..ewe.|..ee..|......|....gk|....gg"),
+    "parrot": ("#e02222", "b#2e2b2b q#8f1010", "...q..|......|..www.|..wkw.|..www.|....bb|....bb|.....b|......"),
+    "phantom": ("#4c64a0", "l#8d9cc4 g#c4ff7a d#2b3766", "......|.l....|...l..|..gg..|..gg..|......|.d...d|...ddd|...ldl"),
+    "pig": ("#f0a09c", "s#de777c n#86343c e#d9807f", "......|.e....|.ee...|......|..kw..|....ss|....ns|....ss|......"),
+    "piglin": ("#eba071", "l#f8cb9c d#9a4324 s#f6bd98 n#8a3a26 t#f7f0df", "..llll|.lllll|.l....|...wk.|....ss|d..dsn|d.ddss|.dtdss|..tddd"),
+    "piglin_brute": ("#eba071", "l#f8cb9c d#9a4324 s#f6bd98 n#8a3a26 t#f7f0df r#a82c2c y#ffc93a",
+                     "...lllllrl..|.lllllllrll.|.l.....r..l.|...wk..kw...|....ssss..r.|d..dsnnsd..d|dyddssssddyd|.dtdssssdtd.|..tddddddt.."),
+    "pillager": ("#949c9c", "b#2f3333 g#2e8a42 n#737c7c d#7d8585 r#7a2f38", "......|......|......|..bbb.|...wgn|..d..n|..dd.n|..ddnn|..rrrn"),
+    "polar_bear": ("#fbfaf6", "d#d6d1c6 e#c9c2b5", "ee....|ee....|......|......|...k..|......|...ddd|...dkk|....kk"),
+    "pufferfish": ("#f2b233", "l#fdeac0 d#c07c1e b#4aa0e6", "d..d..|......|d..d..|..bk..|..kk..|....dd|llllll|llllll|llllll"),
+    "rabbit": ("#b08a63", "l#e6d0b0 p#eea2a2 d#86663f", "...dp.|...dp.|...dp.|......|..kw..|..kk..|....ll|....lp|....ll"),
+    "ravager": ("#6a5f59", "d#463d39 e#1d1917 g#36b04c n#3a302b t#aeb9ac", ".tt...|.t.dd.|..d..d|......|.eeeee|..ewg.|..d.nn|.ddnnn|..dnnn"),
+    "salmon": ("#578f76", "r#c9403c q#a22c2c d#2f5a48 j#ecc4bf", "rrrqrr|rrqrrr|.r..r.|.kw...|.kk...|....dd|jjjjjj|jjjjjj|jjjjjj"),
+    "sheep": ("#f6f3ef", "f#d0a78d d#b88a70 p#f59da2", "......|......|...fff|..ffff|..kwff|..ffff|...fdp|....pp|......"),
+    "shulker": ("#e6f0b4", "p#9a659b q#744a77 d#bdbd80", "ppqppp|pqpppq|ppqqqq|p..ddd|p..wk.|p.....|ppqqqq|pppqpp|ppppqp"),
+    "silverfish": ("#959a9e", "d#666b70 l#c3c8bf", "..l..l|.l..l.|...l..|......|..kk..|..kk..|.d....|..d.dd|...d.."),
+    "skeleton": ("#c9c9c9", "l#ececec d#4c4c4c m#9b9b9b", ".lllll|.l.lll|..l...|......|...dd.|.m...m|......|...ddd|..m..."),
+    "skeleton_horse": ("#d6d4d0", "d#9a9793 e#2a2826", ".dd...|.dd...|......|..eee.|...ee.|......|...ddd|...ded|...www"),
+    "slime": ("#73c35f", "l#a8ec92 d#3a7a2f", "............|.ll.........|.l..........|..ddd..ddd..|..ddd..ddd..|............|......dd....|......dd....|............"),
+    "sniffer": ("#b5322c", "g#2f7f55 h#48a472 y#f7da55 d#b98d22", "ghgggh|gghggg|.g..g.|..kw..|......|yyyyyy|yydyyy|yyyyyy|yyyyyy"),
+    "snow_golem": ("#fbfdfd", "e#2b2b2e l#dfeaf0", "......|......|...ee.|...ee.|......|..e...|...e..|....ee|..llll"),
+    "spider": ("#54483f", "d#372d27 r#f02020 q#7a0d0d b#c4b5a0", "......|..q...|....q.|.q.rr.|...rr.|......|..d.d.|...b..|...b.."),
+    "squid": ("#4f6a85", "d#223d58 l#7f9cb6", "dddddd|dd....|d.....|d.kw..|d.kk..|d...ll|d...ll|dd....|..dddd"),
+    "stray": ("#a9bcc0", "l#d3e1e2 h#5d7377 d#5b7478", "hhhhhh|hhllll|hl....|h.....|h..ww.|h....d|h.....|hh.ddd|..h..."),
+    "strider": ("#b23f41", "d#6d1e22 l#d25a58 h#e9dcd2", ".h..h.|.l.h..|......|......|.kw...|......|......|.ddddd|..d..."),
+    "tadpole": ("#7a5033", "d#4a2f1a l#9a6c49", "......|..l...|......|..kk..|..kw..|......|....dd|......|......"),
+    "trader_llama": ("#ead7b4", "l#fbf3de n#6d533d b#3c62b0 y#f2b935 r#b32626", "bbbbbb|ybybyb|......|..kw..|......|...lll|...lnl|...lll|bybryb"),
+    "tropical_fish": ("#f58a1f", "d#b85310 s#fdf6ee", "....ss|....ss|....ss|.kw.ss|.kk.ss|....ss|....ss|...dss|....ss"),
+    "turtle": ("#5db350", "d#2f7a35 l#e2d996", "......|.d..d.|...d..|..kw..|..kk..|......|..llll|..lldd|..llll"),
+    "vex": ("#a3b9d6", "d#62789a", "......|......|..dddd|.dd..d|...ddd|..www.|...ww.|......|....dd"),
+    "villager": ("#c68a6b", "l#dca888 b#3a2314 g#1f9a2c n#a5644a", "llllll|.lllll|......|..bbbb|..wwg.|.....n|.....n|....nn|......"),
+    "vindicator": ("#949c9c", "b#2f3333 g#3a78a8 n#737c7c d#7d8585 r#4a4038", "......|......|..b...|...bb.|...wgn|..d..n|..dd.n|..ddnn|..rrdn"),
+    "wandering_trader": ("#c68a6b", "h#4468b0 y#f0b93a r#a82722 b#3a2314 g#1f9a2c n#a5644a", "hhhhhh|hhyyyy|hyrrrr|hy.bbb|hy.wg.|hy...n|hyr..n|hyrrnn|..yyrr"),
+    "warden": ("#12323d", "c#36e6f0 t#1f6a78 e#04080c", "c.....|cc..tt|.ct...|......|...ttt|..teee|..ee.t|..t.tt|......"),
+    "witch": ("#c9a591", "h#33283f b#33231c p#7a48a0 n#b0775e o#4a3630 e#45e566 d#7d4f3d", "hhhhhe|hhhhhh|oo....|o.bbbb|o..wp.|o....n|o....n|o..dnn|..o..."),
+    "wither": ("#3a3a3a", "l#5c5c5c e#0c0c0c g#e2e2e2", "......|.l..l.|....l.|..eee.|..ggg.|.....l|..l...|...ggg|......"),
+    "wither_skeleton": ("#353535", "l#525252 e#050505", "l..l..|.l..l.|..l...|....l.|...ee.|.l...l|......|...eee|..l..."),
+    "wolf": ("#dcd8d5", "e#a79c96 d#b7a292 m#f4efea n#2a2320", "......|ee....|.e....|......|..wk..|..dddd|..dmmm|...mnn|....mm"),
+    "zoglin": ("#e88583", "s#cfcacb e#4a4446 g#5b7330 t#f7f0df d#c96a68 n#7d3035 m#4a5f2a",
+               "ssssgmmm....|sssssgg.....|.sssssg.....|ssseesg.wk..|ssseesg.....|sssddddd....|.tsdnddnd.t.|.tsdddddd.t.|..ssgg......"),
+    "zombie": ("#5a8f45", "l#7fae62 d#3f6d31", "dddddd|ddd..l|dd.lll|d..lll|d..kkl|d....d|dd....|dd.ddd|..d..."),
+    "zombie_horse": ("#4a7a46", "d#2f5230", ".dd...|.dd...|......|..kk..|..kk..|......|...ddd|...dkd|...ddd"),
+    "zombie_villager": ("#4f7034", "l#86b148 b#34200f r#d2303a n#64883c d#2b3b1a", "llllll|llllll|.lllll|..bbbb|..wrr.|.....n|.....n|...dnn|......"),
+    "zombified_piglin": ("#e68a86", "s#c9c4c6 e#4a4446 g#5b7330 n#a33c3e",
+                         "ssssssggg...|sssssgg.....|ssssssg.....|sseessgg.w..|sseessg..k..|ssssegg.nn..|sssseggnnn..|ssssggg..g..|..sssgg....."),
+}
+
+
+# Where bits of chocolate may show between the parts of a face.
+DOUGH_CHIPS = [(5, 4), (6, 4), (11, 5), (4, 7), (12, 7), (5, 10), (10, 10)]
+
+
+def portrait(mob: str, raw: bool) -> Image.Image:
+    """A cookie of dough in the mob's color, with its face on top. The dough stays visible, so the face is part of the cookie."""
+    color, palette, art = MOBS[mob]
+    palette = SHARED | colors(palette)
+    bake, plain = (dough, RAW) if raw else (baked, BAKED)
+    (red, _, blue), light = rgb(color), sum(rgb(color))
+    # Blue, black and white dough needs more color, or it looks like plain dough.
+    themed = bake(mix(plain, color, .72 if blue > red or not 260 < light < 590 else .55))
+    if light < 260:
+        themed["4"] = mix(themed["4"], themed["3"], .6)
+    rim = bake(mix(plain, color, .15))
+    image = cookie({key: (themed if key in BODY else rim)[key] for key in themed}, raw)
+    lines = [line + line[::-1] if len(line) == 6 else line for line in art.split("|")]
+    assert len(lines) == 9, mob
+    face = {(x, y): letter for y, line in enumerate(lines, 4 if raw else 3) for x, letter in enumerate(line, 2)}
+    surface = {(x, y): letter for y, line in enumerate(rows(RAW_COOKIE if raw else COOKIE), 3 if raw else 2)
+               for x, letter in enumerate(line) if letter in BODY}
+    for spot, tone in surface.items():
+        letter = face.get(spot, ".")
+        if letter != ".":
+            icing = palette[letter]
+            # Eyes and mouths stay clear. Everything else is baked in and shaded like the dough.
+            if letter not in SHARED and sum(rgb(icing)) > 330:
+                icing = bake(mix(icing, themed[tone], .15))[tone]
+            image.putpixel(spot, rgb(icing) + (255,))
+    for x, y in DOUGH_CHIPS:
+        y += raw
+        around = [face.get((x + dx, y + dy), ".") for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+        if (x, y) in surface and set(around) == {"."}:
+            image.putpixel((x, y), rgb(CHIP["ck"[(x + y) % 2]]) + (255,))
     return image
 
 
@@ -555,9 +685,10 @@ def items() -> dict[str, Image.Image]:
     for name, tones, raw in [("raw_mob_cookie", raw_mob, True), ("mob_cookie", mob, False)]:
         empty = Image.new("RGBA", (16, 16))
         out[name + "_spots"] = press(empty, SPOTS, tones, 3, raw)
-        # The outline of a raw one stays dough, whatever the mob.
-        rim = paint(RAW_COOKIE, {k: v for k, v in dough(RAW).items() if k in "TRB"}, 3) if raw else empty
+        # The rim stays plain, whatever the mob.
+        rim = cookie({key: tone for key, tone in (dough(RAW) if raw else baked(BAKED)).items() if key in "TRB"}, raw)
         out[name + "_face"] = layered(rim, face())
+        out |= {f"{name}/{mob_name}": portrait(mob_name, raw) for mob_name in MOBS}
     bottom = paint(SLAB, GRAY, 8)
     pressed = {"bottom": bottom, "top": paint(SLAB, GRAY, 2), "cream": layered(paint(PRESSED_CREAM, CREAM, 8), paint(SLAB_CHIPS, CHIP, 2))}
     out["soggy_cookie"] = layered(soggy, paint("...ld.....d.....\n....d...........", SOGGY, 14))
@@ -635,48 +766,49 @@ R.13..23R..1R..1
 .......1........
 .......R........
 """
-# Glass tubes: the rim of a cookie and its chips. A bite is missing when powered.
+# A smiling cookie inside a glowing tube. A bite is missing when powered.
 NEON = """
-.....oOOOoo.....
-...oOO....ooo...
-..oO........oo..
-.oO...Pp.....oo.
-.O....pq......o.
-oO.........Pp.oo
-O..........pq..o
-O...Pp.........o
-O...pq.........e
-o........Pp....e
-oo.......pq...oe
-.o............e.
-.oo...Pp.....oe.
-..oo..pq....oe..
-...ooo....oee...
-.....ooeeee.....
+.....PPOOPP.....
+...PO444443Op...
+..O44ck3333332..
+.P44ckk333ck33p.
+.O443kk333kk32p.
+P4433333333333pp
+P433ee3333ee332p
+O433ee3333ee332p
+O4rr33333333rr1p
+P43333e33e33322p
+P3ck333ee333321p
+.p3kk3333ck322p.
+.pp33333ckk221p.
+..pp3333kk221p..
+...pp222211pp...
+.....pppppp.....
 """
 NEON_BITTEN = """
-.....oOO........
-...oOO.oo.......
-..oO....o.......
-.oO...Ppo.......
-.O....p.oo......
-oO.......oo.....
-O.........oOOooo
-O...Pp.........o
-O...pq.........e
-o........Pp....e
-oo.......pq...oe
-.o............e.
-.oo...Pp.....oe.
-..oo..pq....oe..
-...ooo....oee...
-.....ooeeee.....
+.....PPOO.......
+...PO4443P...a..
+..O44ck33P......
+.P44ckk33p...a..
+.O443kk333p.....
+P44333333pp..P..
+P433ee3333pPPOp.
+O433ee3333ee332p
+O4rr33333333rr1p
+P43333e33e33322p
+P3ck333ee333321p
+.p3kk3333ck322p.
+.pp33333ckk221p.
+..pp3333kk221p..
+...pp222211pp...
+.....pppppp.....
 """
 
 
 def neon(art: str, lit: bool) -> Image.Image:
-    return paint(art, colors("O#fff0c4 o#ffb648 e#f0852a P#ffd3ee p#ff62b6 q#e03a94" if lit else
-                             "O#a8703c o#8a4f22 e#663314 P#a3547f p#7f2a58 q#5e1a40"))
+    tube = "O#fff3f8 P#ff9ad0 p#ff4fa8 a#f2ab58 e#4a1c12 r#ff8a86" if lit else "O#a86a86 P#8f4a6c p#6b2f50 a#8a5a34 e#2b120b r#a35a4e"
+    tones = {"4": "#ffd68a", "3": "#f2ab58", "2": "#dd8a3e", "1": "#c4702f"} if lit else {"4": "#a87848", "3": "#8a5a34", "2": "#744827", "1": "#5f3a20"}
+    return paint(art, tones | (colors("c#8a4e33 k#4f2417") if lit else colors("c#53301f k#331a11")) | colors(tube))
 
 
 def shield(quarter: int) -> Image.Image:
@@ -772,66 +904,138 @@ def sheen(tones: list, seed: str) -> Image.Image:
     return image
 
 
-COOKIE_BRICKS = """
-4443433w4343443w
-33k3323x3332k33x
-2321221x2212321y
-yxxwxxyxxwxxyxxw
-343w4434343w4433
-332x33k3232x3323
-121x2212321y2122
-xxwxxyxxwxxxyxwx
-4344343w3443434w
-32333k2x33k3233x
-2122212y1232122x
-xwxxyxxwxxxwxxyx
-434w3443443w3434
-3k3x2333323x33k2
-212y1221232x2212
-xxyxxwxxxyxxwxxx
+# One plump biscuit with a layer of cream below and beside it. The second course is shifted by half a biscuit.
+BRICK = """
+T4444444444443Tx
+444333333333332x
+433333333343332x
+433343333333332x
+433333333333322x
+333333333333222x
+T2222222222221Tx
+wxxxwwxxxxwxxxxy
 """
-MORTAR = colors("w#fff6e0 x#f0dcb8 y#d3b68c k#3a1b12")
-# A square biscuit, pressed with a pattern of holes.
-BISCUIT = """
-T4444443
-43333332
-43h33h32
-43333332
-4333h332
-43h33332
-43333322
-3222222R
+BRICK_CHIPS = [[(3, 2), (8, 1), (11, 3), (6, 4)], [(2, 3), (6, 1), (12, 2), (9, 4)]]
+CREAM_FILLING = colors("w#fffaf0 x#f8e8cd y#e2c8a2")
+
+
+def cookie_bricks() -> Image.Image:
+    image = Image.new("RGBA", (16, 16))
+    for course, chips in enumerate(BRICK_CHIPS):
+        row = paint(BRICK, baked("#eda458") | CREAM_FILLING)
+        for x, y in chips:
+            for dx, dy, tone in [(0, 0, "c"), (1, 0, "k"), (0, 1, "k"), (1, 1, "k")]:
+                row.putpixel((x + dx, y + dy), rgb(CHIP[tone]) + (255,))
+        for x in range(16):
+            for y in range(8):
+                image.putpixel(((x + 8 * course) % 16, y + 8 * course), row.getpixel((x, y)))
+    return image
+
+
+CHIP_TILE = """
+T44443Tx
+4433332x
+43ck332x
+43kk332x
+4333ck2x
+3333kk1x
+T22211Tx
+wxxxxxxy
+"""
+HEART_TILE = """
+T44443Tx
+4433332x
+43h3h32x
+43hhh32x
+433h322x
+3333221x
+T22111Tx
+wxxxxxxy
 """
 
 
 def tiles() -> Image.Image:
-    light, dark = baked(BAKED), baked("#8f5638")
-    light, dark = light | {"h": light["R"]}, dark | {"h": rgb("#f6e2bd"), "R": mix("#8f5638", "#22100a", .75)}
+    """Biscuits with chocolate chips and chocolate ones with an icing heart, in turns."""
+    light = paint(CHIP_TILE, baked("#eda458") | CREAM_FILLING | CHIP)
+    dark = paint(HEART_TILE, baked("#8a4f36") | {"T": rgb("#5a2c1e"), "4": rgb("#ad6f50")} | CREAM_FILLING | colors("h#ffb3c9"))
     image = Image.new("RGBA", (16, 16))
     for x in range(16):
         for y in range(16):
-            tones = light if (x // 8 + y // 8) % 2 == 0 else dark
-            column, row = (x % 8, y % 8) if y < 8 else (y % 8, x % 8)  # The lower two are turned, so the pattern repeats less.
-            image.putpixel((x, y), rgb(tones[rows(BISCUIT)[row][column]]) + (255,))
+            image.putpixel((x, y), (light if (x // 8 + y // 8) % 2 == 0 else dark).getpixel((x % 8, y % 8)))
     return image
 
 
-GINGER = ["#965830", "#a26236", "#aa6a3b", "#b27241", "#bd7f4d"]
-SUGAR_WHITE = ["#ebe5ee", "#f5f1f4", "#fbf9f8", "#ffffff"]
+# Two boards of gingerbread, pricked like a biscuit and dusted with sugar.
+GINGERBREAD_BOARD = """
+4444444444444444
+3343333343333433
+33333333s3333333
+33h33333333h3333
+333333s333333333
+3334333333333343
+2222322222223222
+1111111111111111
+"""
+GINGERBREAD_COLORS = colors("4#e2995a 3#cd7f42 2#b96c35 1#94502a h#a55d2e s#ffe9cc")
+SUGAR_WHITE = ["#efe8f0", "#f8f4f7", "#fdfbfb", "#ffffff"]
+SPRINKLES = ["#ff5a66", "#ffcf3f", "#5fd070", "#55b4f7", "#ff8ec9"]
 
 
-def gingerbread_crumb() -> Image.Image:
-    return mottled(GINGER, "gingerbread", 1.15, [2, 5, 6, 5, 2])
+def gingerbread_boards() -> Image.Image:
+    image, board = Image.new("RGBA", (16, 16)), paint(GINGERBREAD_BOARD, GINGERBREAD_COLORS)
+    for x in range(16):
+        for y in range(16):
+            image.putpixel((x, y), board.getpixel(((x + 5 * (y // 8)) % 16, y % 8)))
+    return image
+
+
+def sprinkle(image: Image.Image, spots: list) -> Image.Image:
+    """Sugar sprinkles, each two pixels long."""
+    for i, (x, y, down) in enumerate(spots):
+        color = SPRINKLES[i % len(SPRINKLES)]
+        image.putpixel((x, y), mix(color, "#ffffff", .3) + (255,))
+        image.putpixel((x + (not down), y + down), rgb(color) + (255,))
+    return image
+
+
+def sugar_icing() -> Image.Image:
+    return sprinkle(mottled(SUGAR_WHITE, "icing", 3), [(2, 2, 0), (9, 1, 1), (13, 5, 0), (5, 6, 1), (10, 9, 0), (1, 11, 1), (7, 13, 0), (14, 12, 1)])
+
+
+def drip(image: Image.Image, lengths: list) -> Image.Image:
+    """Thick icing that runs down from the top edge in round drops, with a shadow under it."""
+    for x, length in enumerate(lengths):
+        before, after = lengths[x - 1], lengths[(x + 1) % 16]
+        for y in range(length):
+            tone = "#ffffff" if y < 2 or y >= before else "#e3d6e6" if y >= after else "#fbf8fa"
+            image.putpixel((x, y), rgb(tone) + (255,))
+        image.putpixel((x, length - 1), rgb("#d5c5da") + (255,))
+        shade(image, x, length, -.38)
+    return image
 
 
 def iced_side() -> Image.Image:
-    """Icing that has run down the side, with a shadow under its edge."""
-    image, icing = gingerbread_crumb(), mottled(SUGAR_WHITE, "icing", 3)
-    for x, length in enumerate([3, 3, 5, 6, 6, 4, 3, 3, 4, 7, 8, 7, 4, 3, 5, 4]):
-        for y in range(length):
-            image.putpixel((x, y), icing.getpixel((x, y)))
-        image.putpixel((x, length - 1), rgb("#cfc6d6") + (255,))
-        shade(image, x, length, -.4)
+    image = drip(gingerbread_boards(), [5, 7, 7, 5, 4, 4, 6, 9, 9, 6, 4, 5, 7, 7, 4, 4])
+    return sprinkle(image, [(1, 3, 1), (4, 1, 0), (8, 5, 1), (10, 2, 0), (13, 3, 1)])
+
+
+def gumball(image: Image.Image, left: int, top: int, color: str):
+    """A round candy, three pixels wide, pressed into the gingerbread."""
+    for dx, dy, tone in [(0, 0, .25), (1, 0, .45), (2, 0, 0), (0, 1, .1), (1, 1, 0), (2, 1, -.2), (0, 2, -.15), (1, 2, -.25), (2, 2, -.4)]:
+        image.putpixel((left + dx, top + dy), mix(color, "#ffffff" if tone > 0 else "#3a0c20", abs(tone)) + (255,))
+    for dx in range(3):
+        shade(image, left + dx, top + 3, -.3)
+
+
+def fence(post: bool) -> Image.Image:
+    """An iced fence with candies. The post shows columns 4 to 11."""
+    image = drip(gingerbread_boards(), [4, 4, 3, 3, 3, 5, 5, 3, 3, 4, 6, 3, 3, 3, 3, 4] if post else [3, 5, 5, 3, 3, 4, 4, 3, 3, 5, 5, 3, 3, 4, 4, 3])
+    if post:
+        gumball(image, 6, 7, SPRINKLES[0])
+        gumball(image, 6, 12, SPRINKLES[2])
+    else:
+        for left, top, color in [(1, 8, SPRINKLES[1]), (5, 8, SPRINKLES[4]), (9, 8, SPRINKLES[3]), (13, 8, SPRINKLES[0])]:
+            gumball(image, left, top, color)
     return image
 
 
@@ -1021,23 +1225,54 @@ def cookie_milk() -> Image.Image:
     return image
 
 
-def gumdrop(color: str) -> Image.Image:
-    """Clear jelly, bright in the middle, under grains of sugar."""
-    base = rgb(color)
-    tones = [mix(base, "#5a1030", .34), mix(base, "#7a1838", .16), base, mix(base, "#ffe9a0", .16), mix(base, "#fff6d0", .32)]
-    image = mottled(tones, color, 1.1, [2, 4, 6, 4, 1])
-    for x in range(16):
-        shade(image, x, 8, .1)
-        shade(image, x, 15, -.3)
-        shade(image, x, 14, -.12)
-    dice = random.Random(color + " sugar")
-    # One grain in every cell of a loose grid, so that they never clump.
-    for left in range(0, 16, 4):
-        for top in range(0, 16, 3):
-            x, y = left + dice.randrange(3), (top + dice.randrange(2)) % 16
-            image.putpixel((x, y), mix(base, "#ffffff", .86) + (255,))
-            if dice.random() < .45:
-                image.putpixel(((x + 1) % 16, y), mix(base, "#ffffff", .5) + (255,))
+# A gumdrop is a wide piece with a smaller one on it: clear jelly with a gloss ("w") above a crust of sugar ("s", "z" in the
+# shade). Only the edge of the lower top shows, with the shadow of the upper piece around it.
+# Both tops are upside down, so that their gloss is up when the lamp hangs on a wall.
+GUMDROP = {
+    (0, 0): """
+34444445
+42222225
+42222225
+42222225
+42222225
+42222225
+42222225
+55555555
+""", (8, 0): """
+333344
+354455
+344555
+3455w5
+45www5
+455554
+""", (8, 6): """
+455543
+5w4432
+332221
+""", (0, 8): """
+55555543
+5ww44432
+4w443332
+s433s32z
+zsszssz1
+""", (8, 9): """
+55555443
+4w544432
+44443s32
+4s33sz2s
+szszszz1
+"""}
+
+
+def gumdrop(color: str, shadow: str, light: str) -> Image.Image:
+    """Two faces for the lower piece, one for the upper piece, and both tops."""
+    tones = {"1": mix(color, shadow, .95), "2": mix(color, shadow, .5), "3": rgb(color), "4": mix(color, light, .4), "5": mix(color, light, .85),
+             "w": mix(light, "#ffffff", .85), "s": mix(light, "#ffffff", .7), "z": mix(color, "#ffffff", .5)}
+    image = Image.new("RGBA", (16, 16), rgb(color) + (255,))
+    for (left, top), art in GUMDROP.items():
+        for y, line in enumerate(rows(art), top):
+            for x, letter in enumerate(line, left):
+                image.putpixel((x, y), rgb(tones[letter]) + (255,))
     return image
 
 
@@ -1061,7 +1296,9 @@ def monocle_gold() -> Image.Image:
     return image
 
 
-GUMDROPS = {"red": "#e8383c", "orange": "#f58a22", "yellow": "#f7cf35", "green": "#58c549", "purple": "#a055dc"}
+# Color, shadow and light. The shadow of a candy is a deeper color, not a grey one.
+GUMDROPS = {"red": ("#e8383c", "#8f1240", "#ff8468"), "orange": ("#f5821f", "#b53d10", "#ffbe4d"), "yellow": ("#f7c52e", "#cc7412", "#fff07c"),
+            "green": ("#4fbf47", "#1b7a4b", "#b2ee62"), "purple": ("#9c50dc", "#55269a", "#dd9cf8")}
 
 
 def on_giant(x: int, y: int) -> bool:
@@ -1110,9 +1347,10 @@ def blocks() -> dict[str, Image.Image]:
         "cookie_trophy": trophy(), "cookie_trophy_base": trophy_base(), "cookie_cushion_top": top, "cookie_cushion_side": side,
         "oven_timer": timer(), **{f"oven_timer_dial_{step}": dial(step) for step in range(13)},
         "tall_glass": glass(5, 5, 10, 15, [(6, 9), (7, 8), (6, 10), (9, 13)]), "cookie_milk": cookie_milk(),
-        "cookie_bricks": paint(COOKIE_BRICKS, baked("#dd9049") | MORTAR), "cookie_tiles": tiles(),
-        "gingerbread": gingerbread_crumb(), "iced_gingerbread_side": iced_side(),
-        "icing": mottled(SUGAR_WHITE, "icing", 3), **{f"{name}_gumdrop_lamp": gumdrop(color) for name, color in GUMDROPS.items()},
+        "cookie_bricks": cookie_bricks(), "cookie_tiles": tiles(),
+        "gingerbread": gingerbread_boards(), "iced_gingerbread_side": iced_side(),
+        "gingerbread_wall": fence(False), "gingerbread_wall_post": fence(True),
+        "icing": sugar_icing(), **{f"{name}_gumdrop_lamp": gumdrop(*look) for name, look in GUMDROPS.items()},
         "bakers_hat": cloth(False), "bakers_hat_top": cloth(True), "monocle_gold": monocle_gold(),
         "monocle_lens": glass(0, 0, 15, 15, [(3, 6), (4, 5), (5, 4), (6, 3), (3, 7), (4, 6), (11, 12), (12, 11)]),
         "giant_cookie_top": giant_top(crust), "giant_cookie_side": giant_side(crust), "giant_cookie_inside": giant_side(baked("#efb673"), True),
@@ -1453,7 +1691,7 @@ def icon() -> Image.Image:
 
 
 def main():
-    for folder in ("item", "block", "mob_effect"):
+    for folder in ("item/mob_cookie", "item/raw_mob_cookie", "block", "mob_effect"):
         (TEXTURES / folder).mkdir(parents=True, exist_ok=True)
     for name, image in items().items():
         image.save(TEXTURES / f"item/{name}.png")

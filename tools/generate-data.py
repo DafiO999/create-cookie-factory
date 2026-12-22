@@ -388,8 +388,8 @@ write(DATA / MOD / "advancement/recipes.json", {"criteria": {"cookie": carry("mi
 
 
 # Item models.
-def flat(name, *layers, overrides=None):
-    model = {"parent": "minecraft:item/generated", "textures": {f"layer{i}": f"{MOD}:item/{layer}" for i, layer in enumerate(layers)}}
+def flat(name, *layers, overrides=None, **extra):
+    model = {"parent": "minecraft:item/generated", "textures": {f"layer{i}": f"{MOD}:item/{layer}" for i, layer in enumerate(layers)}} | extra
     if overrides:
         model["overrides"] = overrides
     write(ASSETS / "models/item" / f"{name}.json", model)
@@ -400,24 +400,35 @@ def when(property, model, *more):
 
 
 MOB_LAYERS = ["_base", "_spots", "_face"]
+
+
+def pictures(name):
+    """Shows the face of the mob a cookie was shaped on. The first three layers are for mobs without a picture."""
+    mobs = sorted(sum(MOBS.values(), []))
+    for mob in mobs:
+        assert (ASSETS / f"textures/item/{name}/{mob}.png").exists(), f"draw the {mob} in tools/make-art.py"
+    return {"loader": f"{MOD}:mob_cookie", "pictures": f"{MOD}:item/{name}", "mobs": [f"minecraft:{mob}" for mob in mobs]}
+
+
 for name in ["cookie_dough", "raw_cookie", "raw_cinder_cookie", "raw_cardboard_cookie", "raw_fortune_cookie", "raw_study_cookie",
              "raw_redstone_cookie", *[f"raw_{name}_cookie" for name in RESOURCES], part, "cookie_crumbs", "raw_giant_cookie", "giant_cookie",
              "gingerbread_dough", "gingerbread", "icing_trim", "neon_cookie_sign"]:
     flat(name, name)
-flat("raw_mob_cookie", *["raw_mob_cookie" + layer for layer in MOB_LAYERS])
+flat("raw_mob_cookie", *["raw_mob_cookie" + layer for layer in MOB_LAYERS], **pictures("raw_mob_cookie"))
 SANDWICH = ["cookie_sandwich_bottom", "cookie_sandwich_top", "cookie_sandwich_cream"]
 for name in COOKIES:
     layers = [name + layer for layer in MOB_LAYERS] if name == "mob_cookie" else SANDWICH if name == "cookie_sandwich" else [name]
     milk = f"{name}_dunk" if name in ("fortune_cookie", "cookie_sandwich") else "cookie_dunk"
     dips, dunks = name != "dipped_cookie", name != "dunked_cookie"
+    extra = pictures(name) if name == "mob_cookie" else {}
     flat(name, *layers, overrides=(when("dipped", f"{name}_dipped") if dips else []) + (when("dunked", f"{name}_dunked") if dunks else [])
-         + (when("dipped", f"{name}_dipped_dunked", "dunked") if dips and dunks else []))
+         + (when("dipped", f"{name}_dipped_dunked", "dunked") if dips and dunks else []), **extra)
     if dips:
-        flat(f"{name}_dipped", *layers, f"{name}_dip")
+        flat(f"{name}_dipped", *layers, f"{name}_dip", **extra)
     if dunks:
-        flat(f"{name}_dunked", *layers, milk)
+        flat(f"{name}_dunked", *layers, milk, **extra)
     if dips and dunks:
-        flat(f"{name}_dipped_dunked", *layers, f"{name}_dip", milk)
+        flat(f"{name}_dipped_dunked", *layers, f"{name}_dip", milk, **extra)
 flat("open_cookie_sandwich", "open_cookie_sandwich_bottom", "open_cookie_sandwich_cream", overrides=when("full", "open_cookie_sandwich_full"))
 flat("open_cookie_sandwich_full", "open_cookie_sandwich_bottom", "open_cookie_sandwich_top", "open_cookie_sandwich_filling")
 for name in ["cream", "cookie_milk"]:
@@ -541,8 +552,8 @@ for dial in range(13):
 states("oven_timer", {f"dial={dial},facing={side}": shown(f"oven_timer_{dial}", y=y) for dial in range(13) for side, y in TURNS.items()})
 as_item("oven_timer", "oven_timer_3")
 for name in ["neon_cookie", "neon_cookie_bitten"]:
-    model(name, [cuboid([0, 0, 14.5], [16, 16, 14.5], "neon", "north south", glow=True), cuboid([6, 15, 14.6], [7, 16, 16], "mount"),
-                 cuboid([7, 0, 14.6], [8, 1, 16], "mount")], "neon", "cutout", neon=name, mount="cookie_stand")
+    model(name, [cuboid([0, 0, 14.5], [16, 16, 14.5], "neon", "north south", glow=True), cuboid([8, 14, 14.6], [9, 15, 16], "mount"),
+                 cuboid([7, 1, 14.6], [8, 2, 16], "mount")], "neon", "cutout", neon=name, mount="cookie_stand")
 states("neon_cookie_sign", {f"facing={side},powered={powered}": shown("neon_cookie_bitten" if powered == "true" else "neon_cookie", y=y)
                             for side, y in TURNS.items() for powered in ("false", "true")})
 for level in range(5):
@@ -564,10 +575,21 @@ for name, top in [("icing_trim", 16), ("icing_trim_low", 8)]:
     model(name, [cuboid([x0, top - length, 15], [x1, top, 16], "icing") for x0, x1, length in DRIPS], "icing", icing="icing")
 states("icing_trim", {f"facing={side},low={low}": shown("icing_trim_low" if low == "true" else "icing_trim", y=y)
                       for side, y in TURNS.items() for low in ("false", "true")})
+
+
+def jelly(start, end, top, fronts):
+    """A piece of a gumdrop. It glows but keeps its shading, so that its edges show."""
+    wide, high = end[0] - start[0], end[1] - start[1]
+    faces = {side: {"uv": [u, v, u + wide, v + high]} for side, (u, v) in zip(["north", "south", "east", "west"], fronts * 2)}
+    return cuboid(start, end, "jelly", "north south east west up", glow=True, up={"uv": [*top, top[0] + wide, top[1] + wide]}, **faces) | {"shade": True}
+
+
+# The candy sticks to a dab of icing.
+GUMDROP = [cuboid([3, 0, 4], [13, 1, 12], "icing"), cuboid([4, 0, 3], [12, 1, 13], "icing"),
+           jelly([4, 1, 4], [12, 6, 12], (0, 0), [(0, 8), (8, 9)]), jelly([5, 6, 5], [11, 9, 11], (8, 0), [(8, 6), (8, 6)])]
 for color in GUMDROPS:
     lamp = f"{color}_gumdrop_lamp"
-    model(lamp, [cuboid([4, 0, 4], [12, 4, 12], "sugar", glow=True), cuboid([5, 4, 5], [11, 7, 11], "sugar", "north south east west up", glow=True),
-                 cuboid([6, 7, 6], [10, 8, 10], "sugar", "north south east west up", glow=True)], "sugar", sugar=lamp)
+    model(lamp, GUMDROP, "jelly", jelly=lamp, icing="icing")
     states(lamp, {"facing=up": shown(lamp), "facing=down": shown(lamp, x=180),
                   **{f"facing={side}": shown(lamp, x=90, y=y) for side, y in TURNS.items()}})
     write(ASSETS / f"models/item/{lamp}.json", {"parent": f"{MOD}:block/{lamp}", "display": {
@@ -603,9 +625,22 @@ for block, name in SHAPES.items():
     states(stairs, variants)
     as_item(stairs)
     as_item(slab)
-for part_name, parent in [("post", "template_wall_post"), ("side", "template_wall_side"), ("side_tall", "template_wall_side_tall"),
-                          ("inventory", "wall_inventory")]:
-    child("block", f"gingerbread_wall_{part_name}", f"minecraft:block/{parent}", wall="gingerbread")
+
+
+def fence(start, end, texture):
+    """A part of the fence with icing on top. The icing also starts at the top of the sides when the part is low."""
+    (x0, y0, z0), (x1, y1, z1) = start, end
+    height = y1 - y0
+    return cuboid(start, end, texture, up={"texture": "#icing"}, down={"texture": "#bottom"}, **{side: {"uv": [left, 0, right, height]} for side, left, right in [
+        ("north", 16 - x1, 16 - x0), ("south", x0, x1), ("east", 16 - z1, 16 - z0), ("west", z0, z1)]})
+
+
+FENCE_POST = fence([4, 0, 4], [12, 16, 12], "post")
+FENCES = {"post": [FENCE_POST], "side": [fence([5, 0, 0], [11, 14, 8], "side")], "side_tall": [fence([5, 0, 0], [11, 16, 8], "side")],
+          "inventory": [FENCE_POST, fence([5, 0, 0], [11, 14, 4], "side"), fence([5, 0, 12], [11, 14, 16], "side")]}
+for part_name, elements in FENCES.items():
+    model(f"gingerbread_wall_{part_name}", elements, "bottom", side="gingerbread_wall", post="gingerbread_wall_post", icing="icing", bottom="gingerbread",
+          parent="minecraft:block/wall_inventory" if part_name == "inventory" else "minecraft:block/block")
 write(ASSETS / "blockstates/gingerbread_wall.json", {"multipart": [
     {"when": {"up": "true"}, "apply": shown("gingerbread_wall_post")},
     *[{"when": {side: height}, "apply": shown(f"gingerbread_wall_{piece}", y=y) | {"uvlock": True}}

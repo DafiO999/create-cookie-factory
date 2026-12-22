@@ -1,6 +1,68 @@
 {
-  "parent": "minecraft:block/template_wall_post",
+  "parent": "minecraft:block/block",
   "textures": {
-    "wall": "create_cookie_factory:block/gingerbread"
-  }
+    "particle": "create_cookie_factory:block/gingerbread",
+    "side": "create_cookie_factory:block/gingerbread_wall",
+    "post": "create_cookie_factory:block/gingerbread_wall_post",
+    "icing": "create_cookie_factory:block/icing",
+    "bottom": "create_cookie_factory:block/gingerbread"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#post",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#post",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#post",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#post",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#icing"
+        },
+        "down": {
+          "texture": "#bottom"
+        }
+      }
+    }
+  ]
 }
