@@ -20,7 +20,7 @@ Mix the dough, press something into it, bake it in the wind of a fan, and dip it
 
 <table>
   <tr>
-    <td><img src="images/screenshots/mob-cookies.jpg" alt="Ten mobs lined up below a wall of thirty mob cookies, each in the colors of its mob"></td>
+    <td><img src="images/screenshots/mob-cookies.jpg" alt="Ten mobs lined up below a wall of thirty mob cookies, each with the face of its mob"></td>
     <td><img src="images/screenshots/resource-cookies.jpg" alt="Sixteen resource cookies, each floating above a block of its resource"></td>
   </tr>
   <tr>

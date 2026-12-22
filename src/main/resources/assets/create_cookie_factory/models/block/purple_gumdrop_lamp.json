@@ -2,41 +2,133 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "create_cookie_factory:block/purple_gumdrop_lamp",
-    "sugar": "create_cookie_factory:block/purple_gumdrop_lamp"
+    "jelly": "create_cookie_factory:block/purple_gumdrop_lamp",
+    "icing": "create_cookie_factory:block/icing"
   },
   "elements": [
     {
       "from": [
-        4,
+        3,
         0,
         4
       ],
       "to": [
-        12,
-        4,
+        13,
+        1,
         12
       ],
       "faces": {
         "north": {
-          "texture": "#sugar"
+          "texture": "#icing"
         },
         "south": {
-          "texture": "#sugar"
+          "texture": "#icing"
         },
         "east": {
-          "texture": "#sugar"
+          "texture": "#icing"
         },
         "west": {
-          "texture": "#sugar"
+          "texture": "#icing"
         },
         "up": {
-          "texture": "#sugar"
+          "texture": "#icing"
         },
         "down": {
-          "texture": "#sugar"
+          "texture": "#icing"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        3
+      ],
+      "to": [
+        12,
+        1,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#icing"
+        },
+        "south": {
+          "texture": "#icing"
+        },
+        "east": {
+          "texture": "#icing"
+        },
+        "west": {
+          "texture": "#icing"
+        },
+        "up": {
+          "texture": "#icing"
+        },
+        "down": {
+          "texture": "#icing"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        4
+      ],
+      "to": [
+        12,
+        6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#jelly",
+          "uv": [
+            0,
+            8,
+            8,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#jelly",
+          "uv": [
+            8,
+            9,
+            16,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#jelly",
+          "uv": [
+            0,
+            8,
+            8,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#jelly",
+          "uv": [
+            8,
+            9,
+            16,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#jelly",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
         }
       },
-      "shade": false,
+      "shade": true,
       "neoforge_data": {
         "block_light": 15,
         "sky_light": 15
@@ -45,66 +137,62 @@
     {
       "from": [
         5,
-        4,
+        6,
         5
       ],
       "to": [
         11,
-        7,
+        9,
         11
       ],
       "faces": {
         "north": {
-          "texture": "#sugar"
+          "texture": "#jelly",
+          "uv": [
+            8,
+            6,
+            14,
+            9
+          ]
         },
         "south": {
-          "texture": "#sugar"
+          "texture": "#jelly",
+          "uv": [
+            8,
+            6,
+            14,
+            9
+          ]
         },
         "east": {
-          "texture": "#sugar"
+          "texture": "#jelly",
+          "uv": [
+            8,
+            6,
+            14,
+            9
+          ]
         },
         "west": {
-          "texture": "#sugar"
+          "texture": "#jelly",
+          "uv": [
+            8,
+            6,
+            14,
+            9
+          ]
         },
         "up": {
-          "texture": "#sugar"
+          "texture": "#jelly",
+          "uv": [
+            8,
+            0,
+            14,
+            6
+          ]
         }
       },
-      "shade": false,
-      "neoforge_data": {
-        "block_light": 15,
-        "sky_light": 15
-      }
-    },
-    {
-      "from": [
-        6,
-        7,
-        6
-      ],
-      "to": [
-        10,
-        8,
-        10
-      ],
-      "faces": {
-        "north": {
-          "texture": "#sugar"
-        },
-        "south": {
-          "texture": "#sugar"
-        },
-        "east": {
-          "texture": "#sugar"
-        },
-        "west": {
-          "texture": "#sugar"
-        },
-        "up": {
-          "texture": "#sugar"
-        }
-      },
-      "shade": false,
+      "shade": true,
       "neoforge_data": {
         "block_light": 15,
         "sky_light": 15

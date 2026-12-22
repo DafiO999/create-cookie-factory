@@ -17,6 +17,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -33,6 +34,7 @@ public final class CookieClient {
     public static void register(IEventBus modBus, ModContainer mod) {
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(CookieClient::models);
+        modBus.addListener(CookieClient::modelLoaders);
         modBus.addListener(CookieClient::itemColors);
         modBus.addListener(CookieClient::blockColors);
         modBus.addListener(CookieClient::fluids);
@@ -53,6 +55,10 @@ public final class CookieClient {
             ItemProperties.register(CookieItems.OPEN_COOKIE_SANDWICH.get(), CreateCookieFactory.id("full"),
                     (stack, level, entity, seed) -> Sandwich.isFull(stack) ? 1 : 0);
         });
+    }
+
+    private static void modelLoaders(ModelEvent.RegisterGeometryLoaders event) {
+        event.register(CreateCookieFactory.id("mob_cookie"), MobCookieModel.LOADER);
     }
 
     private static void itemColors(RegisterColorHandlersEvent.Item event) {

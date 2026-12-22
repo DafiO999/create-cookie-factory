@@ -20,9 +20,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class GumdropLampBlock extends DirectionalBlock {
     public static final MapCodec<GumdropLampBlock> CODEC = simpleCodec(GumdropLampBlock::new);
     private static final Map<Direction, VoxelShape> SHAPES = Map.of(
-            Direction.UP, box(4, 0, 4, 12, 8, 12), Direction.DOWN, box(4, 8, 4, 12, 16, 12),
-            Direction.SOUTH, box(4, 4, 0, 12, 12, 8), Direction.NORTH, box(4, 4, 8, 12, 12, 16),
-            Direction.EAST, box(0, 4, 4, 8, 12, 12), Direction.WEST, box(8, 4, 4, 16, 12, 12));
+            Direction.UP, box(4, 0, 4, 12, 9, 12), Direction.DOWN, box(4, 7, 4, 12, 16, 12),
+            Direction.SOUTH, box(4, 4, 0, 12, 12, 9), Direction.NORTH, box(4, 4, 7, 12, 12, 16),
+            Direction.EAST, box(0, 4, 4, 9, 12, 12), Direction.WEST, box(7, 4, 4, 16, 12, 12));
 
     public GumdropLampBlock(Properties properties) {
         super(properties);
