@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "create_cookie_factory:item/dipped_cookie"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "create_cookie_factory:dunked": 1
+      },
+      "model": "create_cookie_factory:item/dipped_cookie_dunked"
+    }
+  ]
 }

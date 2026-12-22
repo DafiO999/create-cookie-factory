@@ -1,0 +1,24 @@
+{
+  "type": "create:compacting",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "bakery"
+    }
+  ],
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:cookie_dough"
+    },
+    {
+      "item": "bakery:strawberry_jam"
+    }
+  ],
+  "results": [
+    {
+      "id": "bakery:strawberry_glazed_cookie",
+      "count": 4
+    }
+  ]
+}

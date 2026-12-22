@@ -48,7 +48,9 @@ public final class CookieJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         for (Item item : List.of(CookieItems.RAW_MOB_COOKIE.get(), CookieItems.COOKIE_SANDWICH.get(), CookieItems.DIPPED_COOKIE.get(),
                 CookieItems.RAW_FORTUNE_COOKIE.get(), CookieItems.RAW_GIANT_COOKIE.get(), CookieItems.GIANT_COOKIE.get(),
-                CookieItems.CHARCOAL_COOKIE.get())) {
+                CookieItems.CHARCOAL_COOKIE.get(), CookieItems.DUNKED_COOKIE.get(), CookieItems.GLASS_OF_COOKIE_MILK.get(),
+                CookieItems.COOKIE_JAR.get(), CookieItems.COOKIE_FRAME.get(), CookieItems.COOKIE_TROPHY.get(), CookieItems.OVEN_TIMER.get(),
+                CookieItems.COOKIE_MONOCLE.get(), CookieItems.COOKIE_SHIELD.get())) {
             registration.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM_STACK, Component.translatable(item.getDescriptionId() + ".info"));
         }
     }

@@ -1,0 +1,158 @@
+{
+  "values": [
+    "minecraft:cookie",
+    "create_cookie_factory:soggy_cookie",
+    "create_cookie_factory:dipped_cookie",
+    "create_cookie_factory:dunked_cookie",
+    "create_cookie_factory:cardboard_cookie",
+    "create_cookie_factory:fortune_cookie",
+    "create_cookie_factory:study_cookie",
+    "create_cookie_factory:redstone_cookie",
+    "create_cookie_factory:clockwork_cookie",
+    "create_cookie_factory:crumb_cookie",
+    "create_cookie_factory:coal_cookie",
+    "create_cookie_factory:lapis_cookie",
+    "create_cookie_factory:prismarine_cookie",
+    "create_cookie_factory:cookie_sandwich",
+    {
+      "id": "farmersdelight:honey_cookie",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:sweet_berry_cookie",
+      "required": false
+    },
+    {
+      "id": "#c:cookies",
+      "required": false
+    },
+    {
+      "id": "#neoforge:cookies",
+      "required": false
+    },
+    {
+      "id": "crispy:burnt_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:chocolate_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:date_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:fortune_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:gingerbread_man_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:glowberry_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:heart_shaped_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:heart_shaped_chocolate_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:heart_shaped_white_chocolate_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:honey_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:honey_covered_star_shaped_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:jam_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:peanut_butter_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:plain_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:raisin_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:red_velvet_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:spider_eye_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:sprinkled_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:star_shaped_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:star_shaped_chocolate_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:star_shaped_white_chocolate_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:white_chocolate_cookie",
+      "required": false
+    },
+    {
+      "id": "crispy:white_chocolate_chip_cookie",
+      "required": false
+    },
+    {
+      "id": "bakery:chocolate_glazed_cookie",
+      "required": false
+    },
+    {
+      "id": "bakery:strawberry_glazed_cookie",
+      "required": false
+    },
+    {
+      "id": "bakery:sweetberry_glazed_cookie",
+      "required": false
+    },
+    {
+      "id": "bakery:misslilitu_biscuit",
+      "required": false
+    },
+    {
+      "id": "garnished:cashew_cookie",
+      "required": false
+    },
+    {
+      "id": "garnished:chorus_cookie",
+      "required": false
+    },
+    {
+      "id": "create_confectionery:gingerbread",
+      "required": false
+    },
+    {
+      "id": "create_confectionery:gingerbread_man",
+      "required": false
+    }
+  ]
+}

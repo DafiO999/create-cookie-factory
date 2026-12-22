@@ -1,0 +1,27 @@
+{
+  "parent": "create_cookie_factory:root",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:clockwork_cookie"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.clockwork"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.clockwork.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "cookie": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:clockwork_cookie"
+          }
+        ]
+      }
+    }
+  }
+}

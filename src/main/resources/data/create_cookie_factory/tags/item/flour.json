@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#c:flours/wheat",
+    {
+      "id": "#c:flour",
+      "required": false
+    },
+    {
+      "id": "farm_and_charm:flour",
+      "required": false
+    }
+  ]
+}

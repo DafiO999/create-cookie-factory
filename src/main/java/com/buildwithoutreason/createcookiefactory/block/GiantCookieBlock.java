@@ -1,5 +1,6 @@
 package com.buildwithoutreason.createcookiefactory.block;
 
+import com.buildwithoutreason.createcookiefactory.CookieConfig;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,6 @@ public class GiantCookieBlock extends Block {
     public static final MapCodec<GiantCookieBlock> CODEC = simpleCodec(GiantCookieBlock::new);
     public static final int MAX_BITES = 6;
     public static final IntegerProperty BITES = IntegerProperty.create("bites", 0, MAX_BITES);
-    private static final int NUTRITION = 6;
     private static final float SATURATION = 0.3F;
 
     public GiantCookieBlock(Properties properties) {
@@ -51,7 +51,7 @@ public class GiantCookieBlock extends Block {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
-            player.getFoodData().eat(NUTRITION, SATURATION);
+            player.getFoodData().eat(CookieConfig.GIANT_COOKIE_FOOD.get(), SATURATION);
             level.playSound(null, pos, SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.7F, 1.0F);
             level.gameEvent(player, GameEvent.EAT, pos);
             int bites = state.getValue(BITES);

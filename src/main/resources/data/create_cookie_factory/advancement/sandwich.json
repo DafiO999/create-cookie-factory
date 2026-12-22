@@ -1,0 +1,27 @@
+{
+  "parent": "create_cookie_factory:dipped",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:cookie_sandwich"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.sandwich"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.sandwich.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "sandwich": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:cookie_sandwich"
+          }
+        ]
+      }
+    }
+  }
+}

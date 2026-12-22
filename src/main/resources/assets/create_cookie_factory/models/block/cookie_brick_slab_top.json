@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "create_cookie_factory:block/cookie_bricks",
+    "top": "create_cookie_factory:block/cookie_bricks",
+    "side": "create_cookie_factory:block/cookie_bricks"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:gingerbread_block"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 100,
+      "fluid": "create_cookie_factory:cream"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:iced_gingerbread_block"
+    }
+  ]
+}

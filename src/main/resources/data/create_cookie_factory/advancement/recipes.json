@@ -1,0 +1,52 @@
+{
+  "criteria": {
+    "cookie": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:cookie"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "create_cookie_factory:crafting/bakers_hat",
+      "create_cookie_factory:crafting/cookie_brick_slab",
+      "create_cookie_factory:crafting/cookie_brick_stairs",
+      "create_cookie_factory:crafting/cookie_bricks",
+      "create_cookie_factory:crafting/cookie_cushion",
+      "create_cookie_factory:crafting/cookie_frame",
+      "create_cookie_factory:crafting/cookie_jar",
+      "create_cookie_factory:crafting/cookie_monocle",
+      "create_cookie_factory:crafting/cookie_shield",
+      "create_cookie_factory:crafting/cookie_stand",
+      "create_cookie_factory:crafting/cookie_tile_slab",
+      "create_cookie_factory:crafting/cookie_tile_stairs",
+      "create_cookie_factory:crafting/cookie_tiles",
+      "create_cookie_factory:crafting/gingerbread_block",
+      "create_cookie_factory:crafting/gingerbread_slab",
+      "create_cookie_factory:crafting/gingerbread_stairs",
+      "create_cookie_factory:crafting/gingerbread_wall",
+      "create_cookie_factory:crafting/glass_of_cookie_milk",
+      "create_cookie_factory:crafting/green_gumdrop_lamp",
+      "create_cookie_factory:crafting/neon_cookie_sign",
+      "create_cookie_factory:crafting/orange_gumdrop_lamp",
+      "create_cookie_factory:crafting/oven_timer",
+      "create_cookie_factory:crafting/purple_gumdrop_lamp",
+      "create_cookie_factory:crafting/red_gumdrop_lamp",
+      "create_cookie_factory:crafting/tall_glass",
+      "create_cookie_factory:crafting/yellow_gumdrop_lamp",
+      "create_cookie_factory:stonecutting/cookie_brick_slab_from_cookie_bricks",
+      "create_cookie_factory:stonecutting/cookie_brick_stairs_from_cookie_bricks",
+      "create_cookie_factory:stonecutting/cookie_tile_slab_from_cookie_tiles",
+      "create_cookie_factory:stonecutting/cookie_tile_stairs_from_cookie_tiles",
+      "create_cookie_factory:stonecutting/cookie_tiles_from_cookie_bricks",
+      "create_cookie_factory:stonecutting/gingerbread_slab_from_gingerbread_block",
+      "create_cookie_factory:stonecutting/gingerbread_stairs_from_gingerbread_block",
+      "create_cookie_factory:stonecutting/gingerbread_wall_from_gingerbread_block"
+    ]
+  }
+}

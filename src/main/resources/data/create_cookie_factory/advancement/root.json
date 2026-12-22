@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:cookie_dough"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.root"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.root.description"
+    },
+    "frame": "task",
+    "background": "create_cookie_factory:textures/block/cookie_tiles.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "dough": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:cookie_dough"
+          }
+        ]
+      }
+    }
+  }
+}

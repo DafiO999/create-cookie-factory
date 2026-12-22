@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "create_cookie_factory:item/bakers_hat_flat"
+  },
+  "perspectives": {
+    "head": {
+      "parent": "create_cookie_factory:item/bakers_hat_worn"
+    }
+  }
+}

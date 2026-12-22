@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_cookie_factory:block/cookie_trophy"
+    },
+    "facing=east": {
+      "model": "create_cookie_factory:block/cookie_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_cookie_factory:block/cookie_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_cookie_factory:block/cookie_trophy",
+      "y": 270
+    }
+  }
+}

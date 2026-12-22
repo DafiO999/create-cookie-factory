@@ -1,5 +1,6 @@
 package com.buildwithoutreason.createcookiefactory.item;
 
+import com.buildwithoutreason.createcookiefactory.CookieConfig;
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
 import com.buildwithoutreason.createcookiefactory.effect.CookieMobEffects;
 import java.util.List;
@@ -61,11 +62,18 @@ public enum MobPower {
     /** @param safe an entity the explosion leaves alone, usually the one who ate the cookie */
     public void apply(ServerLevel level, LivingEntity target, @Nullable Entity safe, int boost) {
         switch (this) {
-            case EXPLOSIVE -> level.explode(safe, target.getX(), target.getY(0.5), target.getZ(), 1.5F * boost,
-                    false, Level.ExplosionInteraction.NONE);
+            case EXPLOSIVE -> {
+                if (CookieConfig.EXPLOSIONS.get()) {
+                    level.explode(safe, target.getX(), target.getY(0.5), target.getZ(), 1.5F * boost, false, Level.ExplosionInteraction.NONE);
+                }
+            }
             case MILKY -> target.removeAllEffects();
             case FEATHERY -> give(target, MobEffects.SLOW_FALLING, 45 * boost);
-            case TELEPORTING -> teleport(level, target);
+            case TELEPORTING -> {
+                if (CookieConfig.TELEPORTING.get()) {
+                    teleport(level, target);
+                }
+            }
             case CLIMBING -> give(target, CookieMobEffects.CLIMBING, 45 * boost);
             case BOUNCY -> give(target, CookieMobEffects.BOUNCY, 45 * boost);
             case TRADING -> give(target, MobEffects.HERO_OF_THE_VILLAGE, 120 * boost);
@@ -117,7 +125,10 @@ public enum MobPower {
     }
 
     static void give(LivingEntity target, Holder<MobEffect> effect, int seconds, int amplifier) {
-        target.addEffect(new MobEffectInstance(effect, seconds * 20, amplifier));
+        int ticks = (int) (seconds * 20 * CookieConfig.EFFECT_DURATION.get());
+        if (ticks > 0) {
+            target.addEffect(new MobEffectInstance(effect, ticks, amplifier));
+        }
     }
 
     /** The same hop as chorus fruit. */

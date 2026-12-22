@@ -1,0 +1,114 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_cookie_factory:block/yellow_gumdrop_lamp",
+    "sugar": "create_cookie_factory:block/yellow_gumdrop_lamp"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        4,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sugar"
+        },
+        "south": {
+          "texture": "#sugar"
+        },
+        "east": {
+          "texture": "#sugar"
+        },
+        "west": {
+          "texture": "#sugar"
+        },
+        "up": {
+          "texture": "#sugar"
+        },
+        "down": {
+          "texture": "#sugar"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        5
+      ],
+      "to": [
+        11,
+        7,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sugar"
+        },
+        "south": {
+          "texture": "#sugar"
+        },
+        "east": {
+          "texture": "#sugar"
+        },
+        "west": {
+          "texture": "#sugar"
+        },
+        "up": {
+          "texture": "#sugar"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
+        6,
+        7,
+        6
+      ],
+      "to": [
+        10,
+        8,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sugar"
+        },
+        "south": {
+          "texture": "#sugar"
+        },
+        "east": {
+          "texture": "#sugar"
+        },
+        "west": {
+          "texture": "#sugar"
+        },
+        "up": {
+          "texture": "#sugar"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    }
+  ]
+}

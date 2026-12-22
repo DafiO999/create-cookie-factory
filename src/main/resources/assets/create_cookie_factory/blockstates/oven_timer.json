@@ -1,0 +1,199 @@
+{
+  "variants": {
+    "dial=0,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_0"
+    },
+    "dial=0,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_0",
+      "y": 90
+    },
+    "dial=0,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_0",
+      "y": 180
+    },
+    "dial=0,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_0",
+      "y": 270
+    },
+    "dial=1,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_1"
+    },
+    "dial=1,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_1",
+      "y": 90
+    },
+    "dial=1,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_1",
+      "y": 180
+    },
+    "dial=1,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_1",
+      "y": 270
+    },
+    "dial=2,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_2"
+    },
+    "dial=2,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_2",
+      "y": 90
+    },
+    "dial=2,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_2",
+      "y": 180
+    },
+    "dial=2,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_2",
+      "y": 270
+    },
+    "dial=3,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_3"
+    },
+    "dial=3,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_3",
+      "y": 90
+    },
+    "dial=3,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_3",
+      "y": 180
+    },
+    "dial=3,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_3",
+      "y": 270
+    },
+    "dial=4,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_4"
+    },
+    "dial=4,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_4",
+      "y": 90
+    },
+    "dial=4,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_4",
+      "y": 180
+    },
+    "dial=4,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_4",
+      "y": 270
+    },
+    "dial=5,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_5"
+    },
+    "dial=5,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_5",
+      "y": 90
+    },
+    "dial=5,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_5",
+      "y": 180
+    },
+    "dial=5,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_5",
+      "y": 270
+    },
+    "dial=6,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_6"
+    },
+    "dial=6,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_6",
+      "y": 90
+    },
+    "dial=6,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_6",
+      "y": 180
+    },
+    "dial=6,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_6",
+      "y": 270
+    },
+    "dial=7,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_7"
+    },
+    "dial=7,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_7",
+      "y": 90
+    },
+    "dial=7,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_7",
+      "y": 180
+    },
+    "dial=7,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_7",
+      "y": 270
+    },
+    "dial=8,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_8"
+    },
+    "dial=8,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_8",
+      "y": 90
+    },
+    "dial=8,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_8",
+      "y": 180
+    },
+    "dial=8,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_8",
+      "y": 270
+    },
+    "dial=9,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_9"
+    },
+    "dial=9,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_9",
+      "y": 90
+    },
+    "dial=9,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_9",
+      "y": 180
+    },
+    "dial=9,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_9",
+      "y": 270
+    },
+    "dial=10,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_10"
+    },
+    "dial=10,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_10",
+      "y": 90
+    },
+    "dial=10,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_10",
+      "y": 180
+    },
+    "dial=10,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_10",
+      "y": 270
+    },
+    "dial=11,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_11"
+    },
+    "dial=11,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_11",
+      "y": 90
+    },
+    "dial=11,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_11",
+      "y": 180
+    },
+    "dial=11,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_11",
+      "y": 270
+    },
+    "dial=12,facing=north": {
+      "model": "create_cookie_factory:block/oven_timer_12"
+    },
+    "dial=12,facing=east": {
+      "model": "create_cookie_factory:block/oven_timer_12",
+      "y": 90
+    },
+    "dial=12,facing=south": {
+      "model": "create_cookie_factory:block/oven_timer_12",
+      "y": 180
+    },
+    "dial=12,facing=west": {
+      "model": "create_cookie_factory:block/oven_timer_12",
+      "y": 270
+    }
+  }
+}

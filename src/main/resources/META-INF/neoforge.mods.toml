@@ -24,6 +24,6 @@ side = "BOTH"
 [[dependencies.create_cookie_factory]]
 modId = "create"
 type = "required"
-versionRange = "[6.0.10,6.1)"
+versionRange = "${createRange}"
 ordering = "AFTER"
 side = "BOTH"

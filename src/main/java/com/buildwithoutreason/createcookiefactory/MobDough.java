@@ -28,7 +28,7 @@ public final class MobDough {
 
     private static void interact(PlayerInteractEvent.EntityInteract event) {
         ItemStack dough = event.getItemStack();
-        if (!dough.is(CookieItems.COOKIE_DOUGH) || !(whole(event.getTarget()) instanceof Mob mob) || !canShape(mob)) {
+        if (!dough.is(CookieItems.COOKIE_DOUGH) || !CookieConfig.MOB_COOKIES.get() || !(whole(event.getTarget()) instanceof Mob mob) || !canShape(mob)) {
             return;
         }
         if (!event.getLevel().isClientSide) {

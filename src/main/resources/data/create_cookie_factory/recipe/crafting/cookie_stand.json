@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "S": {
+      "tag": "c:plates/iron"
+    }
+  },
+  "pattern": [
+    " G ",
+    "G G",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_cookie_factory:cookie_stand"
+  }
+}

@@ -1,5 +1,6 @@
 package com.buildwithoutreason.createcookiefactory.item;
 
+import com.buildwithoutreason.createcookiefactory.CookieConfig;
 import com.buildwithoutreason.createcookiefactory.effect.CookieMobEffects;
 import java.util.List;
 import java.util.function.Supplier;
@@ -18,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 @FunctionalInterface
 public interface CookieEffect {
     int FORTUNES = 24;
-    int STUDY_EXPERIENCE = 3; // As much as the experience nugget inside.
 
     /** @param boost how many times longer effects last: 2 for a dipped cookie, otherwise 1 */
     void eat(ItemStack cookie, ServerLevel level, LivingEntity eater, int boost);
@@ -37,7 +37,7 @@ public interface CookieEffect {
     };
     CookieEffect CARDBOARD = (cookie, level, eater, boost) -> MobPower.give(eater, CookieMobEffects.UNNOTICED, 60 * boost);
     CookieEffect REDSTONE = (cookie, level, eater, boost) -> MobPower.give(eater, CookieMobEffects.CHARGED, 30 * boost);
-    CookieEffect STUDY = (cookie, level, eater, boost) -> ExperienceOrb.award(level, eater.position(), STUDY_EXPERIENCE);
+    CookieEffect STUDY = (cookie, level, eater, boost) -> ExperienceOrb.award(level, eater.position(), CookieConfig.STUDY_EXPERIENCE.get());
     CookieEffect FORTUNE = (cookie, level, eater, boost) -> {
         if (eater instanceof Player player) {
             Component written = cookie.get(CookieComponents.FORTUNE);

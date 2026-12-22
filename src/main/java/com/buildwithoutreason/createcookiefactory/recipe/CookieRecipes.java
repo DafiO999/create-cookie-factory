@@ -5,9 +5,6 @@ import com.buildwithoutreason.createcookiefactory.item.CookieComponents;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
 import com.buildwithoutreason.createcookiefactory.item.Sandwich;
 import com.simibubi.create.content.kinetics.deployer.DeployerRecipeSearchEvent;
-import com.simibubi.create.content.kinetics.press.PressingRecipe;
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
-import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import java.util.Optional;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -43,8 +40,8 @@ public final class CookieRecipes {
             SERIALIZERS.register("smoking", () -> new SimpleCookingSerializer<>(Smoking::new, 100));
     static final DeferredHolder<RecipeSerializer<?>, SimpleCookingSerializer<Campfire>> CAMPFIRE =
             SERIALIZERS.register("campfire_cooking", () -> new SimpleCookingSerializer<>(Campfire::new, 600));
-    static final DeferredHolder<RecipeSerializer<?>, StandardProcessingRecipe.Serializer<SandwichPressing>> SANDWICH =
-            SERIALIZERS.register("sandwich_pressing", () -> new StandardProcessingRecipe.Serializer<>(SandwichPressing::new));
+    static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SandwichPressing>> SANDWICH =
+            SERIALIZERS.register("sandwich_pressing", SandwichPressing::serializer);
 
     private CookieRecipes() {}
 
@@ -130,28 +127,6 @@ public final class CookieRecipes {
         @Override
         public RecipeSerializer<?> getSerializer() {
             return CAMPFIRE.get();
-        }
-    }
-
-    /** Presses an open sandwich, once it has both of its cookies. */
-    static final class SandwichPressing extends PressingRecipe implements KeepsContents {
-        SandwichPressing(ProcessingRecipeParams params) {
-            super(params);
-        }
-
-        @Override
-        public boolean matches(SingleRecipeInput input, Level level) {
-            return super.matches(input, level) && Sandwich.isFull(input.item());
-        }
-
-        @Override
-        public ItemStack resultFor(ItemStack input) {
-            return KeepsContents.copy(input, getRollableResults().getFirst().getStack());
-        }
-
-        @Override
-        public RecipeSerializer<?> getSerializer() {
-            return SANDWICH.get();
         }
     }
 

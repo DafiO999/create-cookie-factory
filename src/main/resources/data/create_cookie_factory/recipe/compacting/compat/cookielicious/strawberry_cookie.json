@@ -1,0 +1,24 @@
+{
+  "type": "create:compacting",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "cookielicious"
+    }
+  ],
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:cookie_dough"
+    },
+    {
+      "item": "neapolitan:strawberries"
+    }
+  ],
+  "results": [
+    {
+      "id": "cookielicious:strawberry_cookie",
+      "count": 4
+    }
+  ]
+}

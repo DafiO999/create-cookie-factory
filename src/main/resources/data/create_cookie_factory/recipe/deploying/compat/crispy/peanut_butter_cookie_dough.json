@@ -1,0 +1,23 @@
+{
+  "type": "create:deploying",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "crispy"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "create_cookie_factory:cookie_dough"
+    },
+    {
+      "item": "crispy:peanut_butter"
+    }
+  ],
+  "results": [
+    {
+      "id": "crispy:peanut_butter_cookie_dough",
+      "count": 4
+    }
+  ]
+}

@@ -1,0 +1,1063 @@
+{
+  "parent": "create_cookie_factory:mob_cookie",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:cookie_trophy"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.cookie_trophy"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.cookie_trophy.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "allay": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:allay"
+            }
+          }
+        ]
+      }
+    },
+    "armadillo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:armadillo"
+            }
+          }
+        ]
+      }
+    },
+    "axolotl": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:axolotl"
+            }
+          }
+        ]
+      }
+    },
+    "bat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:bat"
+            }
+          }
+        ]
+      }
+    },
+    "bee": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:bee"
+            }
+          }
+        ]
+      }
+    },
+    "blaze": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:blaze"
+            }
+          }
+        ]
+      }
+    },
+    "bogged": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:bogged"
+            }
+          }
+        ]
+      }
+    },
+    "breeze": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:breeze"
+            }
+          }
+        ]
+      }
+    },
+    "camel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:camel"
+            }
+          }
+        ]
+      }
+    },
+    "cat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:cat"
+            }
+          }
+        ]
+      }
+    },
+    "cave_spider": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:cave_spider"
+            }
+          }
+        ]
+      }
+    },
+    "chicken": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:chicken"
+            }
+          }
+        ]
+      }
+    },
+    "cod": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:cod"
+            }
+          }
+        ]
+      }
+    },
+    "cow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:cow"
+            }
+          }
+        ]
+      }
+    },
+    "creeper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:creeper"
+            }
+          }
+        ]
+      }
+    },
+    "dolphin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:dolphin"
+            }
+          }
+        ]
+      }
+    },
+    "donkey": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:donkey"
+            }
+          }
+        ]
+      }
+    },
+    "drowned": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:drowned"
+            }
+          }
+        ]
+      }
+    },
+    "elder_guardian": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:elder_guardian"
+            }
+          }
+        ]
+      }
+    },
+    "ender_dragon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:ender_dragon"
+            }
+          }
+        ]
+      }
+    },
+    "enderman": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:enderman"
+            }
+          }
+        ]
+      }
+    },
+    "endermite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:endermite"
+            }
+          }
+        ]
+      }
+    },
+    "evoker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:evoker"
+            }
+          }
+        ]
+      }
+    },
+    "fox": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:fox"
+            }
+          }
+        ]
+      }
+    },
+    "frog": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:frog"
+            }
+          }
+        ]
+      }
+    },
+    "ghast": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:ghast"
+            }
+          }
+        ]
+      }
+    },
+    "glow_squid": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:glow_squid"
+            }
+          }
+        ]
+      }
+    },
+    "goat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:goat"
+            }
+          }
+        ]
+      }
+    },
+    "guardian": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:guardian"
+            }
+          }
+        ]
+      }
+    },
+    "hoglin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:hoglin"
+            }
+          }
+        ]
+      }
+    },
+    "horse": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:horse"
+            }
+          }
+        ]
+      }
+    },
+    "husk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:husk"
+            }
+          }
+        ]
+      }
+    },
+    "iron_golem": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:iron_golem"
+            }
+          }
+        ]
+      }
+    },
+    "llama": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:llama"
+            }
+          }
+        ]
+      }
+    },
+    "magma_cube": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:magma_cube"
+            }
+          }
+        ]
+      }
+    },
+    "mooshroom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:mooshroom"
+            }
+          }
+        ]
+      }
+    },
+    "mule": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:mule"
+            }
+          }
+        ]
+      }
+    },
+    "ocelot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:ocelot"
+            }
+          }
+        ]
+      }
+    },
+    "panda": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:panda"
+            }
+          }
+        ]
+      }
+    },
+    "parrot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:parrot"
+            }
+          }
+        ]
+      }
+    },
+    "phantom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:phantom"
+            }
+          }
+        ]
+      }
+    },
+    "pig": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:pig"
+            }
+          }
+        ]
+      }
+    },
+    "piglin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:piglin"
+            }
+          }
+        ]
+      }
+    },
+    "piglin_brute": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:piglin_brute"
+            }
+          }
+        ]
+      }
+    },
+    "pillager": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:pillager"
+            }
+          }
+        ]
+      }
+    },
+    "polar_bear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:polar_bear"
+            }
+          }
+        ]
+      }
+    },
+    "pufferfish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:pufferfish"
+            }
+          }
+        ]
+      }
+    },
+    "rabbit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:rabbit"
+            }
+          }
+        ]
+      }
+    },
+    "ravager": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:ravager"
+            }
+          }
+        ]
+      }
+    },
+    "salmon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:salmon"
+            }
+          }
+        ]
+      }
+    },
+    "sheep": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:sheep"
+            }
+          }
+        ]
+      }
+    },
+    "shulker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:shulker"
+            }
+          }
+        ]
+      }
+    },
+    "silverfish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:silverfish"
+            }
+          }
+        ]
+      }
+    },
+    "skeleton": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:skeleton"
+            }
+          }
+        ]
+      }
+    },
+    "skeleton_horse": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:skeleton_horse"
+            }
+          }
+        ]
+      }
+    },
+    "slime": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:slime"
+            }
+          }
+        ]
+      }
+    },
+    "sniffer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:sniffer"
+            }
+          }
+        ]
+      }
+    },
+    "snow_golem": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:snow_golem"
+            }
+          }
+        ]
+      }
+    },
+    "spider": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:spider"
+            }
+          }
+        ]
+      }
+    },
+    "squid": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:squid"
+            }
+          }
+        ]
+      }
+    },
+    "stray": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:stray"
+            }
+          }
+        ]
+      }
+    },
+    "strider": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:strider"
+            }
+          }
+        ]
+      }
+    },
+    "tadpole": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:tadpole"
+            }
+          }
+        ]
+      }
+    },
+    "trader_llama": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:trader_llama"
+            }
+          }
+        ]
+      }
+    },
+    "tropical_fish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:tropical_fish"
+            }
+          }
+        ]
+      }
+    },
+    "turtle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:turtle"
+            }
+          }
+        ]
+      }
+    },
+    "vex": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:vex"
+            }
+          }
+        ]
+      }
+    },
+    "villager": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:villager"
+            }
+          }
+        ]
+      }
+    },
+    "vindicator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:vindicator"
+            }
+          }
+        ]
+      }
+    },
+    "wandering_trader": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:wandering_trader"
+            }
+          }
+        ]
+      }
+    },
+    "warden": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:warden"
+            }
+          }
+        ]
+      }
+    },
+    "witch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:witch"
+            }
+          }
+        ]
+      }
+    },
+    "wither": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:wither"
+            }
+          }
+        ]
+      }
+    },
+    "wither_skeleton": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:wither_skeleton"
+            }
+          }
+        ]
+      }
+    },
+    "wolf": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:wolf"
+            }
+          }
+        ]
+      }
+    },
+    "zoglin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:zoglin"
+            }
+          }
+        ]
+      }
+    },
+    "zombie": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:zombie"
+            }
+          }
+        ]
+      }
+    },
+    "zombie_horse": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:zombie_horse"
+            }
+          }
+        ]
+      }
+    },
+    "zombie_villager": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:zombie_villager"
+            }
+          }
+        ]
+      }
+    },
+    "zombified_piglin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_cookie_factory:mob_cookie",
+            "components": {
+              "create_cookie_factory:mob": "minecraft:zombified_piglin"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "loot": [
+      "create_cookie_factory:advancement/cookie_trophy"
+    ],
+    "experience": 100
+  }
+}

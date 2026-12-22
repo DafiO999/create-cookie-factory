@@ -1,0 +1,165 @@
+{
+  "parent": "create_cookie_factory:root",
+  "display": {
+    "icon": {
+      "id": "create_cookie_factory:iron_cookie"
+    },
+    "title": {
+      "translate": "advancement.create_cookie_factory.resource_cookie"
+    },
+    "description": {
+      "translate": "advancement.create_cookie_factory.resource_cookie.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "coal": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:coal_cookie"
+        }
+      }
+    },
+    "iron": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:iron_cookie"
+        }
+      }
+    },
+    "copper": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:copper_cookie"
+        }
+      }
+    },
+    "gold": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:gold_cookie"
+        }
+      }
+    },
+    "zinc": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:zinc_cookie"
+        }
+      }
+    },
+    "brass": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:brass_cookie"
+        }
+      }
+    },
+    "andesite": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:andesite_cookie"
+        }
+      }
+    },
+    "lapis": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:lapis_cookie"
+        }
+      }
+    },
+    "quartz": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:quartz_cookie"
+        }
+      }
+    },
+    "amethyst": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:amethyst_cookie"
+        }
+      }
+    },
+    "prismarine": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:prismarine_cookie"
+        }
+      }
+    },
+    "glowstone": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:glowstone_cookie"
+        }
+      }
+    },
+    "emerald": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:emerald_cookie"
+        }
+      }
+    },
+    "diamond": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:diamond_cookie"
+        }
+      }
+    },
+    "obsidian": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:obsidian_cookie"
+        }
+      }
+    },
+    "netherite": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "create_cookie_factory:netherite_cookie"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "coal",
+      "iron",
+      "copper",
+      "gold",
+      "zinc",
+      "brass",
+      "andesite",
+      "lapis",
+      "quartz",
+      "amethyst",
+      "prismarine",
+      "glowstone",
+      "emerald",
+      "diamond",
+      "obsidian",
+      "netherite"
+    ]
+  ]
+}

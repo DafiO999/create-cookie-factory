@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "create_cookie_factory:block/icing",
+    "side": "create_cookie_factory:block/iced_gingerbread_side",
+    "bottom": "create_cookie_factory:block/gingerbread"
+  }
+}

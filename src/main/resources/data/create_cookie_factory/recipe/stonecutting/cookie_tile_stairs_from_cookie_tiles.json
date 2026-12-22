@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "create_cookie_factory:cookie_tiles"
+  },
+  "result": {
+    "count": 1,
+    "id": "create_cookie_factory:cookie_tile_stairs"
+  }
+}

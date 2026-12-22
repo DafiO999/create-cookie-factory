@@ -1,13 +1,21 @@
 package com.buildwithoutreason.createcookiefactory.effect;
 
+import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
 import com.buildwithoutreason.createcookiefactory.block.AuraBlock;
+import com.buildwithoutreason.createcookiefactory.item.CookieItems;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -24,6 +32,8 @@ public final class EffectEvents {
     private static final double BOUNCE = 0.8;
     private static final float SOFT_LANDING = 1.5F;
     private static final double FORGET_RANGE = 24;
+    private static final int CRUMB_INTERVAL = 6;
+    private static final TagKey<Block> CRUMBLY = TagKey.create(Registries.BLOCK, CreateCookieFactory.id("crumbly"));
 
     /** Players about to bounce, client side. Landing stops all vertical speed, so the bounce waits for the end of the tick. */
     private static final Map<Player, Double> BOUNCES = new WeakHashMap<>();
@@ -65,10 +75,20 @@ public final class EffectEvents {
         }
         if (player.level() instanceof ServerLevel level) {
             AuraBlock.surround(level, player);
+            dropCrumbs(level, player);
             if (player.tickCount % 10 == 0 && isHidden(player)) {
                 level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FORGET_RANGE), mob -> mob.getTarget() == player)
                         .forEach(mob -> mob.setTarget(null));
             }
+        }
+    }
+
+    /** Walking over cookie blocks wears off a few crumbs. */
+    private static void dropCrumbs(ServerLevel level, Player player) {
+        if (player.tickCount % CRUMB_INTERVAL == 0 && player.onGround() && player.getKnownMovement().horizontalDistanceSqr() > 0.001
+                && player.getBlockStateOn().is(CRUMBLY)) {
+            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(CookieItems.COOKIE_CRUMBS.get())),
+                    player.getX(), player.getY() + 0.1, player.getZ(), 3, 0.2, 0, 0.2, 0.05);
         }
     }
 

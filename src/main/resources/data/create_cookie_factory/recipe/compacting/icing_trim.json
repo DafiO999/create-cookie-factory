@@ -1,0 +1,19 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 100,
+      "fluid": "create_cookie_factory:cream"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:icing_trim",
+      "count": 4
+    }
+  ]
+}

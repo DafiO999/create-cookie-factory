@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "S": {
+      "tag": "c:plates/copper"
+    },
+    "C": {
+      "item": "minecraft:cookie"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    " G ",
+    "SCS",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_cookie_factory:oven_timer"
+  }
+}

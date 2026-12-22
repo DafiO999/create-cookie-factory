@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "create_cookie_factory:block/tall_glass_0"
+    },
+    "level=1": {
+      "model": "create_cookie_factory:block/tall_glass_1"
+    },
+    "level=2": {
+      "model": "create_cookie_factory:block/tall_glass_2"
+    },
+    "level=3": {
+      "model": "create_cookie_factory:block/tall_glass_3"
+    },
+    "level=4": {
+      "model": "create_cookie_factory:block/tall_glass_4"
+    }
+  }
+}

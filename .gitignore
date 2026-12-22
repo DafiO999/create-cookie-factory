@@ -8,3 +8,8 @@ run/
 .project
 .classpath
 bin/
+__pycache__/
+# Local secrets such as the CurseForge token.
+.env
+# Local docs, dev notes and release material (CurseForge description, upload notes)
+/docs/
