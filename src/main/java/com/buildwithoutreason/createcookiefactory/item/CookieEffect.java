@@ -71,6 +71,7 @@ public interface CookieEffect {
     /** Study cookies are left out: crumbs would turn cheap cookies into experience. */
     List<Supplier<CookieEffect>> CRUMBS = List.of(() -> CHARCOAL, () -> HAUNTED, () -> STICKY, () -> CINDER, () -> CARDBOARD,
             () -> REDSTONE, () -> FORTUNE, () -> CLOCKWORK, () -> (cookie, level, eater, boost) ->
+                    Util.getRandom(Resource.values(), level.random).effect().eat(cookie, level, eater, boost), () -> (cookie, level, eater, boost) ->
                     Util.getRandom(MobPower.values(), level.random).apply(level, eater, eater, boost));
     CookieEffect CRUMB = (cookie, level, eater, boost) ->
             Util.getRandom(CRUMBS, level.random).get().eat(cookie, level, eater, boost);

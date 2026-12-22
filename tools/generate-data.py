@@ -64,6 +64,26 @@ create("mixing", "raw_cinder_cookie", [item("cookie_dough"), item("create:cinder
        heat_requirement="heated")
 create("mixing", "raw_cardboard_cookie", [item("cookie_dough"), item("create:pulp")], [out("raw_cardboard_cookie", 4)])
 create("mixing", "cream", [item("minecraft:sugar"), fluid("#c:milk", 250)], [{"amount": 250, "id": f"{MOD}:cream"}])
+# Resource: what a Deployer presses into the dough, what the cookie does, and whether it hits hard as ammunition.
+RESOURCES = {
+    "coal": ("minecraft:coal", "Full steam ahead", False),
+    "iron": ("#c:nuggets/iron", "Toughens you up", True),
+    "copper": ("#c:nuggets/copper", "Lightning strikes the nearest monster", True),
+    "gold": ("#c:nuggets/gold", "Golden hearts", True),
+    "zinc": ("#c:nuggets/zinc", "Clears harmful effects", True),
+    "brass": ("#c:nuggets/brass", "Stride up full blocks", True),
+    "andesite": ("create:andesite_alloy", "Very filling. Chew well.", True),
+    "lapis": ("#c:gems/lapis", "Brings you luck", False),
+    "quartz": ("#c:gems/quartz", "Lengthens your reach", True),
+    "amethyst": ("#c:gems/amethyst", "Reveals nearby monsters", False),
+    "prismarine": ("#c:gems/prismarine", "Breathe underwater", False),
+    "glowstone": ("#c:dusts/glowstone", "Makes you shine", False),
+    "emerald": ("#c:gems/emerald", "Villagers give you better prices", True),
+    "diamond": ("#c:gems/diamond", "Dig much faster", True),
+    "obsidian": ("#c:dusts/obsidian", "Shrug off explosions", True),
+    "netherite": ("minecraft:netherite_scrap", "Fire and blows can't move you", True)}
+for name, (filling, _, _) in RESOURCES.items():
+    create("deploying", f"raw_{name}_cookie", [item("cookie_dough"), item(filling)], [out(f"raw_{name}_cookie", 4)])
 for name, filling, count in [("raw_cookie", "minecraft:cocoa_beans", 8), ("raw_fortune_cookie", "minecraft:paper", 4),
                              ("raw_study_cookie", "create:experience_nugget", 1), ("raw_redstone_cookie", "minecraft:redstone", 4)]:
     create("deploying", name, [item("cookie_dough"), item(filling)], [out(name, count)])
@@ -71,7 +91,7 @@ for name, filling, count in [("raw_cookie", "minecraft:cocoa_beans", 8), ("raw_f
 # Baking.
 bake("raw_cookie", "minecraft:cookie")
 bake("soggy_cookie", "minecraft:cookie")
-for name in ["cinder", "cardboard", "study", "redstone"]:
+for name in ["cinder", "cardboard", "study", "redstone", *RESOURCES]:
     bake(f"raw_{name}_cookie", f"{name}_cookie")
 for name in ["mob", "fortune"]:
     bake(f"raw_{name}_cookie", f"{name}_cookie", keep=True)
@@ -105,7 +125,7 @@ write(DATA / MOD / "recipe/mechanical_crafting/raw_giant_cookie.json", {
 
 # Finished cookies, and how they fly out of a Potato Cannon.
 SPECIAL = ["charcoal_cookie", "mob_cookie", "haunted_cookie", "soggy_cookie", "dipped_cookie", "sticky_cookie", "cinder_cookie",
-           "cardboard_cookie", "fortune_cookie", "study_cookie", "redstone_cookie", "clockwork_cookie", "crumb_cookie"]
+           "cardboard_cookie", "fortune_cookie", "study_cookie", "redstone_cookie", "clockwork_cookie", "crumb_cookie"] + [f"{name}_cookie" for name in RESOURCES]
 COOKIES = SPECIAL + ["cookie_sandwich"]
 
 
@@ -125,11 +145,14 @@ shot("cinder_cookie", ["cinder_cookie"], damage=5, pre_entity_hit=fire)
 shot("mob_cookie", ["mob_cookie"], damage=2, on_entity_hit={"type": f"{MOD}:mob_cookie"})
 shot("haunted_cookie", ["haunted_cookie"], on_entity_hit=curse("minecraft:darkness", 5))
 shot("sticky_cookie", ["sticky_cookie"], sticky=True, on_entity_hit=curse("minecraft:slowness", 8))
-plain = ["minecraft:cookie"] + [c for c in COOKIES if c not in
-                                ("charcoal_cookie", "cinder_cookie", "mob_cookie", "haunted_cookie", "sticky_cookie")]
+hard = [f"{name}_cookie" for name, (_, _, is_hard) in RESOURCES.items() if is_hard]
+shot("hard_cookie", hard, damage=6)
+shot("glowing_cookie", ["glowstone_cookie", "amethyst_cookie"], on_entity_hit=curse("minecraft:glowing", 15))
+plain = ["minecraft:cookie"] + [c for c in COOKIES if c not in hard + ["charcoal_cookie", "cinder_cookie", "mob_cookie", "haunted_cookie",
+                                                                    "sticky_cookie", "glowstone_cookie", "amethyst_cookie"]]
 shot("cookie", plain)
 
-write(DATA / "neoforge/data_maps/item/furnace_fuels.json", {"values": {f"{MOD}:charcoal_cookie": {"burn_time": 200}}})
+write(DATA / "neoforge/data_maps/item/furnace_fuels.json", {"values": {f"{MOD}:charcoal_cookie": {"burn_time": 200}, f"{MOD}:coal_cookie": {"burn_time": 400}}})
 
 
 def tag(namespace, kind, name, values):
@@ -139,12 +162,22 @@ def tag(namespace, kind, name, values):
 tag(MOD, "item", "cookies", ["#c:foods/cookie"] + [full(cookie) for cookie in COOKIES])
 tag("c", "item", "foods/cookie", [full(cookie) for cookie in SPECIAL])
 tag(MOD, "fluid", "cream", [f"{MOD}:cream"])
-MOBS = {"explosive": ["creeper"], "milky": ["cow", "mooshroom", "goat"], "feathery": ["chicken", "parrot", "phantom"],
+MOBS = {"explosive": ["creeper"], "milky": ["cow", "mooshroom", "goat"], "feathery": ["chicken", "parrot", "phantom", "bat"],
         "teleporting": ["enderman", "endermite", "shulker"], "climbing": ["spider", "cave_spider"], "bouncy": ["slime", "magma_cube"],
-        "trading": ["villager", "wandering_trader"], "sensing": ["warden"]}
+        "trading": ["villager", "wandering_trader"], "sensing": ["warden"],
+        "aquatic": ["cod", "salmon", "tropical_fish", "squid", "tadpole", "drowned"], "graceful": ["dolphin", "turtle"],
+        "oceanic": ["guardian", "elder_guardian"], "fireproof": ["blaze", "strider", "zombified_piglin"],
+        "swift": ["horse", "donkey", "mule", "camel", "wolf", "ocelot", "zombie_horse", "skeleton_horse"],
+        "leaping": ["rabbit", "frog", "breeze"], "seeing": ["cat", "fox", "glow_squid"],
+        "strong": ["zombie", "husk", "zombie_villager", "vindicator", "pillager", "llama", "trader_llama", "zoglin", "piglin_brute", "giant"],
+        "sturdy": ["iron_golem", "armadillo", "skeleton"], "healing": ["axolotl"], "filling": ["pig", "sheep", "panda", "hoglin"],
+        "digging": ["silverfish", "sniffer"], "venomous": ["bee", "pufferfish", "bogged"], "withering": ["wither", "wither_skeleton"],
+        "freezing": ["snow_golem", "stray", "polar_bear"], "roaring": ["ender_dragon", "ravager"], "collecting": ["allay", "piglin"],
+        "magic": ["witch", "evoker", "illusioner"], "floating": ["ghast", "vex"]}
+assert len(set(sum(MOBS.values(), []))) == len(sum(MOBS.values(), [])), "a mob has one power"
 for power, mobs in MOBS.items():
     tag(MOD, "entity_type", f"mob_cookies/{power}", [f"minecraft:{mob}" for mob in mobs])
-tag(MOD, "entity_type", "no_mob_cookies", ["#c:bosses"])
+tag(MOD, "entity_type", "no_mob_cookies", [])  # Empty: for data packs.
 
 
 def loot(block, conditions):
@@ -172,7 +205,7 @@ def when(property, model):
 
 MOB_LAYERS = ["_base", "_spots", "_face"]
 for name in ["cookie_dough", "raw_cookie", "raw_cinder_cookie", "raw_cardboard_cookie", "raw_fortune_cookie", "raw_study_cookie",
-             "raw_redstone_cookie", part, "cookie_crumbs", "raw_giant_cookie", "giant_cookie", "dipped_cookie"]:
+             "raw_redstone_cookie", *[f"raw_{name}_cookie" for name in RESOURCES], part, "cookie_crumbs", "raw_giant_cookie", "giant_cookie", "dipped_cookie"]:
     flat(name, name)
 flat("raw_mob_cookie", *["raw_mob_cookie" + layer for layer in MOB_LAYERS])
 SANDWICH = ["cookie_sandwich_bottom", "cookie_sandwich_top", "cookie_sandwich_cream"]
@@ -219,7 +252,8 @@ for bites in range(7):
     giant(f"giant_cookie_{bites}", "giant_cookie", bites, False)
 write(ASSETS / "blockstates/giant_cookie.json",
       {"variants": {f"bites={bites}": {"model": f"{MOD}:block/giant_cookie_{bites}"} for bites in range(7)}})
-write(ASSETS / "blockstates/redstone_aura.json", {"variants": {"": {"model": "minecraft:block/air"}}})
+for aura in ["redstone_aura", "light_aura"]:
+    write(ASSETS / f"blockstates/{aura}.json", {"variants": {"": {"model": "minecraft:block/air"}}})
 
 # English text.
 NAMES = {
@@ -231,24 +265,32 @@ NAMES = {
     "redstone_cookie": "Redstone Cookie", part: "Incomplete Clockwork Cookie", "clockwork_cookie": "Clockwork Cookie",
     "cookie_crumbs": "Cookie Crumbs", "crumb_cookie": "Crumb Cookie", "open_cookie_sandwich": "Open Cookie Sandwich",
     "cookie_sandwich": "Cookie Sandwich", "cream_bucket": "Cream Bucket"}
+for name in RESOURCES:
+    NAMES |= {f"raw_{name}_cookie": f"Raw {name.title()} Cookie", f"{name}_cookie": f"{name.title()} Cookie"}
 TOOLTIPS = {
     "charcoal_cookie": "Cures poison and burns like coal", "mob_cookie": "Shaped on a mob", "haunted_cookie": "Invisible, but not silent",
     "soggy_cookie": "Gone in one gulp", "dipped_cookie": "Twice the treat", "sticky_cookie": "Slide slowly down walls",
     "cinder_cookie": "A short burn, then fireproof", "cardboard_cookie": "Sneak and nobody will notice",
     "fortune_cookie": "There's a message inside", "study_cookie": "Food for thought", "redstone_cookie": "Makes you a walking signal",
-    "clockwork_cookie": "Changes with the time of day", "crumb_cookie": "Could taste of anything", "cookie_sandwich": "Two cookies in one"}
+    "clockwork_cookie": "Changes with the time of day", "crumb_cookie": "Could taste of anything", "cookie_sandwich": "Two cookies in one"} | {f"{name}_cookie": text for name, (_, text, _) in RESOURCES.items()}
 POWERS = {"explosive": "Goes off with a bang", "milky": "Clears every effect", "feathery": "Fall like a feather", "teleporting": "Takes you somewhere nearby",
           "climbing": "Climb up walls", "bouncy": "Bounce when you land", "trading": "Villagers give you better prices",
-          "sensing": "Dims your sight, but reveals nearby mobs"}
+          "sensing": "Dims your sight, but reveals nearby mobs", "aquatic": "Breathe underwater", "graceful": "Swim like a dolphin",
+          "oceanic": "Breathe, see and dig underwater", "fireproof": "Fire can't hurt you", "swift": "Run faster", "leaping": "Jump higher",
+          "seeing": "See in the dark", "strong": "Hit harder", "sturdy": "Take less damage", "healing": "Heals you over time",
+          "filling": "Extra filling", "digging": "Dig faster", "venomous": "Poisonous! Best served from a cannon",
+          "withering": "Withers nearby monsters", "freezing": "Slows nearby monsters", "roaring": "A roar that throws monsters back",
+          "collecting": "Brings nearby items to you", "magic": "A random helpful effect", "floating": "Lifts you off the ground"}
 INFO = {
-    "raw_mob_cookie": "Use cookie dough on a mob, by hand or with a Deployer. The mob doesn't mind.\n\nEvery mob works except bosses, and some give their cookies a special effect.",
+    "raw_mob_cookie": "Use cookie dough on a mob, by hand or with a Deployer. The mob doesn't mind.\n\nEvery mob works, even bosses. What the cookie does depends on the mob.",
     "cookie_sandwich": "1. Pour cream over a cookie with a Spout.\n2. Put a second cookie on top with a Deployer.\n3. Press it.\n\nAny two cookies work, and you get the effects of both.",
     "dipped_cookie": "Pour chocolate over a cookie with a Spout.\n\nThis works on every cookie. The coat makes it more filling, and its effects last twice as long.",
     "raw_fortune_cookie": "Name the paper in an Anvil first to put your own message in the cookies.\n\nThis needs a Deployer.",
     "raw_giant_cookie": "Place it and bake it with an Encased Fan blowing through fire.",
     "giant_cookie": "Place a Raw Giant Cookie and bake it with an Encased Fan blowing through fire.",
     "charcoal_cookie": "Burn a cookie with an Encased Fan blowing through a lit Blaze Burner or lava."}
-EFFECTS = {"haunted": "Haunted", "sticky": "Sticky", "climbing": "Climbing", "bouncy": "Bouncy", "unnoticed": "Unnoticed", "charged": "Charged"}
+EFFECTS = {"haunted": "Haunted", "sticky": "Sticky", "climbing": "Climbing", "bouncy": "Bouncy", "unnoticed": "Unnoticed", "charged": "Charged", "radiant": "Radiant",
+           "blastproof": "Blastproof", "striding": "Striding", "reaching": "Reaching", "unshakable": "Unshakable"}
 FORTUNES = [
     "A gear that turns alone turns for nothing.", "Someone is thinking of you. It is a creeper.", "Your next belt will run the wrong way.",
     "Good things come to those who overstress.", "The missing cogwheel is in your other chest.", "You will soon meet a tall, dark stranger. Don't look up.",
@@ -259,13 +301,15 @@ FORTUNES = [
     "One day you will finish that build.", "Sleep. The phantoms are talking about you.", "The cake was never the point.",
     "You will find what you seek in the last place you mine.", "Every contraption was once a single block.", "This cookie knows what you did to the last one."]
 
-lang = {"itemGroup.create_cookie_factory": "Create: Cookie Factory", f"tag.item.{MOD}.cookies": "Any Cookie",
+lang = {"itemGroup.create_cookie_factory": "Create: Cookie Factory", "itemGroup.create_cookie_factory.mobs": "Mob Cookies",
+        f"tag.item.{MOD}.cookies": "Any Cookie",
         f"tag.fluid.{MOD}.cream": "Cream"}
 lang |= {f"item.{MOD}.{id}": name for id, name in NAMES.items()}
 lang |= {f"item.{MOD}.raw_mob_cookie.named": "Raw %s Cookie", f"item.{MOD}.mob_cookie.named": "%s Cookie", f"item.{MOD}.dipped": "Dipped %s"}
 lang |= {f"item.{MOD}.{id}.tooltip": text for id, text in TOOLTIPS.items()}
 lang |= {f"mob_power.{MOD}.{id}": text for id, text in POWERS.items()}
 lang |= {f"block.{MOD}.raw_giant_cookie": "Raw Giant Cookie", f"block.{MOD}.giant_cookie": "Giant Cookie", f"block.{MOD}.redstone_aura": "Air",
+         f"block.{MOD}.light_aura": "Air",
          f"fluid.{MOD}.cream": "Cream"}
 lang |= {f"{'block' if 'giant' in id else 'item'}.{MOD}.{id}.info": text for id, text in INFO.items()}
 lang |= {f"effect.{MOD}.{id}": name for id, name in EFFECTS.items()}

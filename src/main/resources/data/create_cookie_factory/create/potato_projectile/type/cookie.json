@@ -9,6 +9,9 @@
     "create_cookie_factory:redstone_cookie",
     "create_cookie_factory:clockwork_cookie",
     "create_cookie_factory:crumb_cookie",
+    "create_cookie_factory:coal_cookie",
+    "create_cookie_factory:lapis_cookie",
+    "create_cookie_factory:prismarine_cookie",
     "create_cookie_factory:cookie_sandwich"
   ],
   "damage": 4,

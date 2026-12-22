@@ -5,6 +5,7 @@ import com.buildwithoutreason.createcookiefactory.CreamFluid;
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
 import com.buildwithoutreason.createcookiefactory.item.CookieComponents;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
+import com.buildwithoutreason.createcookiefactory.item.Resource;
 import com.buildwithoutreason.createcookiefactory.item.Sandwich;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllFluids;
@@ -18,13 +19,20 @@ import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -242,6 +250,21 @@ public final class FactoryTests {
                 && Component.literal("Hi!").equals(stack.get(CookieComponents.FORTUNE)));
     }
 
+    /** One test per resource, each with its own Deployer. */
+    @GameTestGenerator
+    public static Collection<TestFunction> deployResources() {
+        Map<Resource, ItemLike> parts = new EnumMap<>(Map.of(Resource.COAL, Items.COAL, Resource.IRON, Items.IRON_NUGGET,
+                Resource.GOLD, Items.GOLD_NUGGET, Resource.LAPIS, Items.LAPIS_LAZULI, Resource.QUARTZ, Items.QUARTZ,
+                Resource.AMETHYST, Items.AMETHYST_SHARD, Resource.PRISMARINE, Items.PRISMARINE_CRYSTALS,
+                Resource.GLOWSTONE, Items.GLOWSTONE_DUST, Resource.EMERALD, Items.EMERALD, Resource.DIAMOND, Items.DIAMOND));
+        parts.putAll(Map.of(Resource.NETHERITE, Items.NETHERITE_SCRAP, Resource.COPPER, AllItems.COPPER_NUGGET,
+                Resource.ZINC, AllItems.ZINC_NUGGET, Resource.BRASS, AllItems.BRASS_NUGGET, Resource.ANDESITE, AllItems.ANDESITE_ALLOY,
+                Resource.OBSIDIAN, AllItems.POWDERED_OBSIDIAN));
+        return Stream.of(Resource.values()).map(resource -> new TestFunction("defaultBatch", "deploy_" + resource.id(),
+                CreateCookieFactory.MOD_ID + ":empty", 200, 0, true, helper -> deploy(helper, stack(CookieItems.COOKIE_DOUGH, 1),
+                        stack(parts.get(resource), 1), 4, is(CookieItems.RAW_RESOURCE_COOKIES.get(resource))))).toList();
+    }
+
     /** The Deployer presses dough onto a mob and keeps the raw cookies for a funnel to take out. */
     @GameTest(template = "empty", timeoutTicks = 300)
     public static void deployDoughOnMob(GameTestHelper helper) {
@@ -288,10 +311,11 @@ public final class FactoryTests {
     @GameTest(template = "empty")
     public static void everyRawCookieBakes(GameTestHelper helper) {
         var recipes = helper.getLevel().getRecipeManager();
-        List<List<ItemLike>> pairs = List.of(List.of(CookieItems.RAW_COOKIE, Items.COOKIE), List.of(CookieItems.SOGGY_COOKIE, Items.COOKIE),
+        List<List<ItemLike>> pairs = new ArrayList<>(List.of(List.of(CookieItems.RAW_COOKIE, Items.COOKIE), List.of(CookieItems.SOGGY_COOKIE, Items.COOKIE),
                 List.of(CookieItems.RAW_MOB_COOKIE, CookieItems.MOB_COOKIE), List.of(CookieItems.RAW_CINDER_COOKIE, CookieItems.CINDER_COOKIE),
                 List.of(CookieItems.RAW_CARDBOARD_COOKIE, CookieItems.CARDBOARD_COOKIE), List.of(CookieItems.RAW_FORTUNE_COOKIE, CookieItems.FORTUNE_COOKIE),
-                List.of(CookieItems.RAW_STUDY_COOKIE, CookieItems.STUDY_COOKIE), List.of(CookieItems.RAW_REDSTONE_COOKIE, CookieItems.REDSTONE_COOKIE));
+                List.of(CookieItems.RAW_STUDY_COOKIE, CookieItems.STUDY_COOKIE), List.of(CookieItems.RAW_REDSTONE_COOKIE, CookieItems.REDSTONE_COOKIE)));
+        CookieItems.RAW_RESOURCE_COOKIES.forEach((resource, raw) -> pairs.add(List.of(raw, CookieItems.RESOURCE_COOKIES.get(resource))));
         for (List<ItemLike> pair : pairs) {
             var input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack(pair.get(0), 1));
             for (var type : List.of(net.minecraft.world.item.crafting.RecipeType.SMELTING, net.minecraft.world.item.crafting.RecipeType.SMOKING,
@@ -435,7 +459,7 @@ public final class FactoryTests {
     public static void recipesLoad(GameTestHelper helper) {
         var recipes = helper.getLevel().getRecipeManager();
         long own = recipes.getRecipeIds().filter(id -> id.getNamespace().equals(CreateCookieFactory.MOD_ID)).count();
-        helper.assertValueEqual(own, 41L, "recipes loaded");
+        helper.assertValueEqual(own, 105L, "recipes loaded");
         helper.assertTrue(craftGiantCookie(helper).is(CookieItems.RAW_GIANT_COOKIE.asItem()), "giant cookie recipe");
         helper.succeed();
     }
@@ -446,6 +470,8 @@ public final class FactoryTests {
                 CookieItems.STICKY_COOKIE.get(), CookieItems.CRUMB_COOKIE.get()}) {
             helper.assertTrue(PotatoCannonProjectileType.getTypeForItem(helper.getLevel().registryAccess(), item).isPresent(), item + " as ammo");
         }
+        CookieItems.dippable().forEach(item -> helper.assertTrue(
+                PotatoCannonProjectileType.getTypeForItem(helper.getLevel().registryAccess(), item).isPresent(), item + " as ammo"));
         var target = helper.spawnWithNoFreeWill(EntityType.PIG, DEPOT);
         PotatoCannonProjectileType.getTypeForItem(helper.getLevel().registryAccess(), CookieItems.MOB_COOKIE.get()).get().value()
                 .onEntityHit(CookieItems.ofMob(CookieItems.MOB_COOKIE.get(), EntityType.CREEPER), new net.minecraft.world.phys.EntityHitResult(target));

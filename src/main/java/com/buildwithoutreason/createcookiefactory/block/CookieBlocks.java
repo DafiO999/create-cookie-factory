@@ -21,6 +21,9 @@ public final class CookieBlocks {
     public static final DeferredBlock<RedstoneAuraBlock> REDSTONE_AURA = BLOCKS.registerBlock("redstone_aura",
             RedstoneAuraBlock::new, BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().air()
                     .pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<LightAuraBlock> LIGHT_AURA = BLOCKS.registerBlock("light_aura",
+            LightAuraBlock::new, BlockBehaviour.Properties.of().replaceable().noCollission().noLootTable().air()
+                    .lightLevel(state -> 15).pushReaction(PushReaction.DESTROY));
 
     private CookieBlocks() {}
 

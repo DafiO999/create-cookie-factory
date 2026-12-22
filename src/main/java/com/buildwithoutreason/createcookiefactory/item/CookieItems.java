@@ -3,9 +3,14 @@ package com.buildwithoutreason.createcookiefactory.item;
 import com.buildwithoutreason.createcookiefactory.CreamFluid;
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
@@ -15,6 +20,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -34,6 +40,7 @@ public final class CookieItems {
     public static final DeferredItem<Item> RAW_FORTUNE_COOKIE = ITEMS.registerSimpleItem("raw_fortune_cookie");
     public static final DeferredItem<Item> RAW_STUDY_COOKIE = ITEMS.registerSimpleItem("raw_study_cookie");
     public static final DeferredItem<Item> RAW_REDSTONE_COOKIE = ITEMS.registerSimpleItem("raw_redstone_cookie");
+    public static final Map<Resource, DeferredItem<Item>> RAW_RESOURCE_COOKIES = resources("raw_", Resource::raw);
 
     // Fireproof, or the wind that makes it would burn it away a moment later.
     public static final DeferredItem<Item> CHARCOAL_COOKIE = ITEMS.register("charcoal_cookie", () -> new CookieItem(
@@ -50,6 +57,7 @@ public final class CookieItems {
     public static final DeferredItem<Item> FORTUNE_COOKIE = cookie("fortune_cookie", CookieEffect.FORTUNE, 0xE8B45C);
     public static final DeferredItem<Item> STUDY_COOKIE = cookie("study_cookie", CookieEffect.STUDY, 0x8CCB3F);
     public static final DeferredItem<Item> REDSTONE_COOKIE = cookie("redstone_cookie", CookieEffect.REDSTONE, 0xC22A1C);
+    public static final Map<Resource, DeferredItem<Item>> RESOURCE_COOKIES = resources("", Resource::cookie);
     public static final DeferredItem<Item> INCOMPLETE_CLOCKWORK_COOKIE = ITEMS.registerSimpleItem("incomplete_clockwork_cookie");
     public static final DeferredItem<Item> CLOCKWORK_COOKIE = cookie("clockwork_cookie", CookieEffect.CLOCKWORK, 0xE0B848);
     public static final DeferredItem<Item> COOKIE_CRUMBS = ITEMS.registerSimpleItem("cookie_crumbs");
@@ -63,10 +71,6 @@ public final class CookieItems {
     public static final DeferredItem<BucketItem> CREAM_BUCKET = ITEMS.register("cream_bucket", () -> new BucketItem(
             CreamFluid.SOURCE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
-    /** One mob for each power, and one ordinary mob. */
-    public static final List<EntityType<?>> SHOWN_MOBS = List.of(EntityType.PIG, EntityType.CREEPER, EntityType.COW,
-            EntityType.CHICKEN, EntityType.ENDERMAN, EntityType.SPIDER, EntityType.SLIME, EntityType.VILLAGER, EntityType.WARDEN);
-
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () ->
             CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.create_cookie_factory"))
@@ -74,20 +78,38 @@ public final class CookieItems {
                     .displayItems((parameters, output) ->
                             ITEMS.getEntries().stream().map(Supplier::get).flatMap(CookieItems::shown).forEach(output::accept))
                     .build());
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MOB_TAB = TABS.register("mobs", () ->
+            CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.create_cookie_factory.mobs"))
+                    .withTabsBefore(TAB.getKey())
+                    .icon(() -> ofMob(MOB_COOKIE.get(), EntityType.CREEPER))
+                    .displayItems((parameters, output) ->
+                            shownMobs().map(mob -> ofMob(MOB_COOKIE.get(), mob)).forEach(output::accept))
+                    .build());
 
     private CookieItems() {}
+
+    private static Map<Resource, DeferredItem<Item>> resources(String prefix, Function<Resource, Item> item) {
+        Map<Resource, DeferredItem<Item>> items = new EnumMap<>(Resource.class);
+        for (Resource resource : Resource.values()) {
+            items.put(resource, ITEMS.register(prefix + resource.id() + "_cookie", () -> item.apply(resource)));
+        }
+        return Collections.unmodifiableMap(items);
+    }
+
+    /** Every mob that has a spawn egg, those of other mods included. */
+    public static Stream<EntityType<?>> shownMobs() {
+        return BuiltInRegistries.ENTITY_TYPE.stream().filter(mob -> SpawnEggItem.byId(mob) != null && !mob.is(MobPower.NO_COOKIES));
+    }
 
     private static DeferredItem<Item> cookie(String id, CookieEffect effect, int color) {
         return ITEMS.register(id, () -> new CookieItem(new Item.Properties().food(CookieItem.food(2, 1.6F)), effect, color));
     }
 
-    /** Half-made items stay out of the creative tab, and mob cookies show one cookie per kind of mob. */
+    /** Half-made items stay out of the creative tab, and mob cookies have a tab of their own. */
     private static Stream<ItemStack> shown(Item item) {
-        if (item == OPEN_COOKIE_SANDWICH.get() || item == INCOMPLETE_CLOCKWORK_COOKIE.get()) {
+        if (item == OPEN_COOKIE_SANDWICH.get() || item == INCOMPLETE_CLOCKWORK_COOKIE.get() || item == MOB_COOKIE.get()) {
             return Stream.empty();
-        }
-        if (item == RAW_MOB_COOKIE.get() || item == MOB_COOKIE.get()) {
-            return SHOWN_MOBS.stream().map(mob -> ofMob(item, mob));
         }
         if (item == COOKIE_SANDWICH.get()) {
             return Stream.of(Sandwich.of(item, List.of(new ItemStack(Items.COOKIE), new ItemStack(Items.COOKIE))));

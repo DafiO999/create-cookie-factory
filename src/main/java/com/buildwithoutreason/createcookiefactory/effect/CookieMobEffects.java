@@ -1,6 +1,8 @@
 package com.buildwithoutreason.createcookiefactory.effect;
 
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
+import java.util.Map;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +11,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -25,8 +30,26 @@ public final class CookieMobEffects {
     public static final DeferredHolder<MobEffect, MobEffect> BOUNCY = simple("bouncy", 0x6CC25A);
     public static final DeferredHolder<MobEffect, MobEffect> UNNOTICED = simple("unnoticed", 0xB58A5E);
     public static final DeferredHolder<MobEffect, MobEffect> CHARGED = simple("charged", 0xE02818);
+    public static final DeferredHolder<MobEffect, MobEffect> RADIANT = simple("radiant", 0xFFD37A);
+    public static final DeferredHolder<MobEffect, MobEffect> BLASTPROOF = simple("blastproof", 0x4B3A6B);
+    /** Walks straight up full blocks. */
+    public static final DeferredHolder<MobEffect, MobEffect> STRIDING =
+            attributes("striding", 0xE8B75A, Map.of(Attributes.STEP_HEIGHT, 0.5));
+    public static final DeferredHolder<MobEffect, MobEffect> REACHING =
+            attributes("reaching", 0xEDE6DC, Map.of(Attributes.BLOCK_INTERACTION_RANGE, 2.0, Attributes.ENTITY_INTERACTION_RANGE, 2.0));
+    public static final DeferredHolder<MobEffect, MobEffect> UNSHAKABLE =
+            attributes("unshakable", 0x5A4A4C, Map.of(Attributes.KNOCKBACK_RESISTANCE, 1.0));
 
     private CookieMobEffects() {}
+
+    private static DeferredHolder<MobEffect, MobEffect> attributes(String id, int color, Map<Holder<Attribute>, Double> bonuses) {
+        return EFFECTS.register(id, () -> {
+            MobEffect effect = new Plain(MobEffectCategory.BENEFICIAL, color);
+            bonuses.forEach((attribute, bonus) -> effect.addAttributeModifier(attribute, CreateCookieFactory.id("effect." + id), bonus,
+                    AttributeModifier.Operation.ADD_VALUE));
+            return effect;
+        });
+    }
 
     private static DeferredHolder<MobEffect, MobEffect> simple(String id, int color) {
         return EFFECTS.register(id, () -> new Plain(MobEffectCategory.BENEFICIAL, color));

@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:zombie",
+    "minecraft:husk",
+    "minecraft:zombie_villager",
+    "minecraft:vindicator",
+    "minecraft:pillager",
+    "minecraft:llama",
+    "minecraft:trader_llama",
+    "minecraft:zoglin",
+    "minecraft:piglin_brute",
+    "minecraft:giant"
+  ]
+}

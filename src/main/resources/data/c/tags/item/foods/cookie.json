@@ -12,6 +12,22 @@
     "create_cookie_factory:study_cookie",
     "create_cookie_factory:redstone_cookie",
     "create_cookie_factory:clockwork_cookie",
-    "create_cookie_factory:crumb_cookie"
+    "create_cookie_factory:crumb_cookie",
+    "create_cookie_factory:coal_cookie",
+    "create_cookie_factory:iron_cookie",
+    "create_cookie_factory:copper_cookie",
+    "create_cookie_factory:gold_cookie",
+    "create_cookie_factory:zinc_cookie",
+    "create_cookie_factory:brass_cookie",
+    "create_cookie_factory:andesite_cookie",
+    "create_cookie_factory:lapis_cookie",
+    "create_cookie_factory:quartz_cookie",
+    "create_cookie_factory:amethyst_cookie",
+    "create_cookie_factory:prismarine_cookie",
+    "create_cookie_factory:glowstone_cookie",
+    "create_cookie_factory:emerald_cookie",
+    "create_cookie_factory:diamond_cookie",
+    "create_cookie_factory:obsidian_cookie",
+    "create_cookie_factory:netherite_cookie"
   ]
 }

@@ -2,6 +2,9 @@
   "values": {
     "create_cookie_factory:charcoal_cookie": {
       "burn_time": 200
+    },
+    "create_cookie_factory:coal_cookie": {
+      "burn_time": 400
     }
   }
 }

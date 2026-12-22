@@ -5,10 +5,12 @@ import com.buildwithoutreason.createcookiefactory.item.MobPower;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
@@ -26,7 +28,7 @@ public final class MobDough {
 
     private static void interact(PlayerInteractEvent.EntityInteract event) {
         ItemStack dough = event.getItemStack();
-        if (!dough.is(CookieItems.COOKIE_DOUGH) || !(event.getTarget() instanceof Mob mob) || !canShape(mob)) {
+        if (!dough.is(CookieItems.COOKIE_DOUGH) || !(whole(event.getTarget()) instanceof Mob mob) || !canShape(mob)) {
             return;
         }
         if (!event.getLevel().isClientSide) {
@@ -38,6 +40,11 @@ public final class MobDough {
         }
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         event.setCanceled(true);
+    }
+
+    /** The Ender Dragon is clicked by its parts. */
+    private static Entity whole(Entity target) {
+        return target instanceof PartEntity<?> part ? part.getParent() : target;
     }
 
     private static boolean canShape(LivingEntity mob) {

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 600,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "create_cookie_factory:raw_obsidian_cookie"
+  },
+  "result": {
+    "id": "create_cookie_factory:obsidian_cookie"
+  }
+}

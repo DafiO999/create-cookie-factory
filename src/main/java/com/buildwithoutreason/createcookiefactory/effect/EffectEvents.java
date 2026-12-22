@@ -1,9 +1,10 @@
 package com.buildwithoutreason.createcookiefactory.effect;
 
-import com.buildwithoutreason.createcookiefactory.block.RedstoneAuraBlock;
+import com.buildwithoutreason.createcookiefactory.block.AuraBlock;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -13,6 +14,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Movement runs on both sides: the client moves its own player, and the server forgives the fall. */
@@ -33,6 +35,7 @@ public final class EffectEvents {
         gameBus.addListener(EffectEvents::land);
         gameBus.addListener(EffectEvents::target);
         gameBus.addListener(EffectEvents::look);
+        gameBus.addListener(EffectEvents::hurt);
     }
 
     private static void tick(PlayerTickEvent.Post event) {
@@ -61,9 +64,7 @@ public final class EffectEvents {
             player.resetFallDistance();
         }
         if (player.level() instanceof ServerLevel level) {
-            if (player.hasEffect(CookieMobEffects.CHARGED)) {
-                RedstoneAuraBlock.placeAt(level, player);
-            }
+            AuraBlock.surround(level, player);
             if (player.tickCount % 10 == 0 && isHidden(player)) {
                 level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FORGET_RANGE), mob -> mob.getTarget() == player)
                         .forEach(mob -> mob.setTarget(null));
@@ -86,6 +87,12 @@ public final class EffectEvents {
         if (entity instanceof Player player && player.level().isClientSide && event.getDistance() > SOFT_LANDING
                 && !player.isShiftKeyDown() && speed > 0) {
             BOUNCES.put(player, speed);
+        }
+    }
+
+    private static void hurt(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(DamageTypeTags.IS_EXPLOSION) && event.getEntity().hasEffect(CookieMobEffects.BLASTPROOF)) {
+            event.setCanceled(true);
         }
     }
 

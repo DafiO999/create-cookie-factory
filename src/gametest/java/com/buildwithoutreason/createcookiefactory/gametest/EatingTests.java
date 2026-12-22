@@ -6,6 +6,8 @@ import com.buildwithoutreason.createcookiefactory.block.GiantCookieBlock;
 import com.buildwithoutreason.createcookiefactory.effect.CookieMobEffects;
 import com.buildwithoutreason.createcookiefactory.item.CookieComponents;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
+import com.buildwithoutreason.createcookiefactory.item.MobPower;
+import com.buildwithoutreason.createcookiefactory.item.Resource;
 import com.buildwithoutreason.createcookiefactory.item.Sandwich;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -17,13 +19,19 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.boss.EnderDragonPart;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
@@ -114,6 +122,110 @@ public final class EatingTests {
     }
 
     @GameTest(template = "empty")
+    public static void everyMobHasAPower(GameTestHelper helper) {
+        List<EntityType<?>> mobs = CookieItems.shownMobs().filter(mob -> EntityType.getKey(mob).getNamespace().equals("minecraft")).toList();
+        helper.assertTrue(mobs.size() >= 78 && mobs.containsAll(List.of(EntityType.WITHER, EntityType.ENDER_DRAGON)), mobs.size() + " mobs");
+        List<EntityType<?>> plain = mobs.stream().filter(mob -> MobPower.of(mob) == null).toList();
+        helper.assertTrue(plain.isEmpty(), "no power: " + plain);
+        for (EntityType<?> mob : mobs) {
+            eat(helper, CookieItems.ofMob(CookieItems.MOB_COOKIE.get(), mob));
+        }
+        helper.succeed();
+    }
+
+    /** Powers that reach out to others: monsters only, never the eater or a farm animal. */
+    @GameTest(template = "empty")
+    public static void mobPowersAroundTheEater(GameTestHelper helper) {
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, SPOT.east());
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, SPOT.west());
+        Player player = player(helper);
+        for (EntityType<?> mob : List.of(EntityType.WITHER, EntityType.STRAY)) {
+            eat(helper, player, CookieItems.ofMob(CookieItems.MOB_COOKIE.get(), mob));
+        }
+        helper.assertTrue(zombie.hasEffect(MobEffects.WITHER) && zombie.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "monsters suffer");
+        helper.assertTrue(pig.getActiveEffects().isEmpty() && player.getActiveEffects().isEmpty(), "nobody else does");
+        zombie.setDeltaMovement(Vec3.ZERO);
+        eat(helper, player, CookieItems.ofMob(CookieItems.MOB_COOKIE.get(), EntityType.RAVAGER));
+        helper.assertTrue(zombie.getDeltaMovement().x > 0.2, "roars push away, not " + zombie.getDeltaMovement());
+        ItemEntity item = helper.spawnItem(Items.STICK, 9.5F, 2, 3.5F);
+        eat(helper, player, CookieItems.ofMob(CookieItems.MOB_COOKIE.get(), EntityType.ALLAY));
+        helper.assertTrue(item.distanceTo(player) < 0.1, "allay cookies bring items");
+        player.getFoodData().setFoodLevel(5);
+        eat(helper, player, CookieItems.ofMob(CookieItems.MOB_COOKIE.get(), EntityType.PIG));
+        helper.assertValueEqual(player.getFoodData().getFoodLevel(), 10, "food after a pig cookie");
+        helper.succeed();
+    }
+
+    private static ItemStack cookie(Resource resource) {
+        return new ItemStack(CookieItems.RESOURCE_COOKIES.get(resource).get());
+    }
+
+    @GameTest(template = "empty")
+    public static void resourceEffects(GameTestHelper helper) {
+        lasts(helper, eat(helper, cookie(Resource.COAL)), MobEffects.MOVEMENT_SPEED, 60);
+        lasts(helper, eat(helper, cookie(Resource.IRON)), MobEffects.DAMAGE_RESISTANCE, 45);
+        lasts(helper, eat(helper, cookie(Resource.GOLD)), MobEffects.ABSORPTION, 90);
+        lasts(helper, eat(helper, cookie(Resource.LAPIS)), MobEffects.LUCK, 180);
+        lasts(helper, eat(helper, cookie(Resource.PRISMARINE)), MobEffects.WATER_BREATHING, 120);
+        lasts(helper, eat(helper, cookie(Resource.EMERALD)), MobEffects.HERO_OF_THE_VILLAGE, 180);
+        lasts(helper, eat(helper, cookie(Resource.DIAMOND)), MobEffects.DIG_SPEED, 90);
+        ItemStack dipped = cookie(Resource.COAL);
+        dipped.set(CookieComponents.DIPPED, Unit.INSTANCE);
+        lasts(helper, eat(helper, dipped), MobEffects.MOVEMENT_SPEED, 120);
+
+        Player player = eat(helper, cookie(Resource.BRASS));
+        helper.assertTrue(player.maxUpStep() >= 1, "brass steps up full blocks");
+        double reach = player.blockInteractionRange();
+        eat(helper, player, cookie(Resource.QUARTZ));
+        helper.assertValueEqual(player.blockInteractionRange(), reach + 2, "quartz reach");
+        eat(helper, player, cookie(Resource.NETHERITE));
+        lasts(helper, player, MobEffects.FIRE_RESISTANCE, 180);
+        helper.assertValueEqual(player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 1.0, "netherite knockback resistance");
+        eat(helper, player, cookie(Resource.OBSIDIAN));
+        player.hurt(helper.getLevel().damageSources().explosion(null, null), 10);
+        helper.assertValueEqual(player.getHealth(), 20.0F, "health after an explosion");
+
+        player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+        eat(helper, player, cookie(Resource.ZINC));
+        helper.assertTrue(!player.hasEffect(MobEffects.POISON) && player.hasEffect(MobEffects.FIRE_RESISTANCE), "zinc clears harm only");
+
+        Player hungry = player(helper);
+        hungry.getFoodData().setFoodLevel(5);
+        eat(helper, hungry, cookie(Resource.ANDESITE));
+        helper.assertValueEqual(hungry.getFoodData().getFoodLevel(), 11, "food after an andesite cookie");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void resourcesAgainstMonsters(GameTestHelper helper) {
+        Zombie near = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, SPOT.east());
+        Zombie far = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, SPOT.east(4));
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, SPOT.west());
+        Player player = eat(helper, cookie(Resource.AMETHYST));
+        helper.assertTrue(near.hasEffect(MobEffects.GLOWING) && far.hasEffect(MobEffects.GLOWING) && !pig.hasEffect(MobEffects.GLOWING),
+                "amethyst shows monsters");
+        eat(helper, player, cookie(Resource.COPPER));
+        helper.assertTrue(near.getHealth() < near.getMaxHealth() && far.getHealth() == far.getMaxHealth()
+                && pig.getHealth() == pig.getMaxHealth() && player.getHealth() == 20, "lightning strikes the nearest monster only");
+        helper.succeed();
+    }
+
+    /** Light and redstone share the player's two blocks. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void glowstoneCookieGivesLight(GameTestHelper helper) {
+        Player player = eat(helper, cookie(Resource.GLOWSTONE));
+        eat(helper, player, new ItemStack(CookieItems.REDSTONE_COOKIE.get()));
+        for (int i = 0; i < 2; i++) {
+            NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
+        }
+        helper.assertBlockPresent(CookieBlocks.LIGHT_AURA.get(), SPOT.above());
+        helper.assertBlockPresent(CookieBlocks.REDSTONE_AURA.get(), SPOT);
+        helper.assertValueEqual(helper.getBlockState(SPOT.above()).getLightEmission(helper.getLevel(), helper.absolutePos(SPOT.above())), 15, "light");
+        helper.startSequence().thenWaitUntil(() -> helper.assertBlockPresent(Blocks.AIR, SPOT.above()))
+                .thenWaitUntil(() -> helper.assertBlockPresent(Blocks.AIR, SPOT)).thenSucceed();
+    }
+
+    @GameTest(template = "empty")
     public static void sandwichGivesBothEffects(GameTestHelper helper) {
         ItemStack sandwich = Sandwich.of(CookieItems.COOKIE_SANDWICH.get(), List.of(new ItemStack(CookieItems.HAUNTED_COOKIE.get()),
                 CookieItems.ofMob(CookieItems.MOB_COOKIE.get(), EntityType.CHICKEN)));
@@ -181,12 +293,16 @@ public final class EatingTests {
             helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "dough left");
             mob.discard();
         }
-        Player player = player(helper);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CookieItems.COOKIE_DOUGH.get()));
-        var wither = helper.spawnWithNoFreeWill(EntityType.WITHER, SPOT.above(2));
-        CommonHooks.onInteractEntity(player, wither, InteractionHand.MAIN_HAND);
-        wither.discard();
-        helper.assertTrue(player.getMainHandItem().is(CookieItems.COOKIE_DOUGH), "bosses don't work");
+        // Bosses stay out of the world: they would wreck the other tests. The dragon is clicked by its parts.
+        EnderDragon dragon = EntityType.ENDER_DRAGON.create(helper.getLevel());
+        for (Entity target : List.of(EntityType.WITHER.create(helper.getLevel()), dragon.getSubEntities()[0])) {
+            EntityType<?> type = target instanceof EnderDragonPart ? EntityType.ENDER_DRAGON : target.getType();
+            Player player = player(helper);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CookieItems.COOKIE_DOUGH.get(), 2));
+            CommonHooks.onInteractEntity(player, target, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.getInventory().items.stream().anyMatch(stack -> stack.is(CookieItems.RAW_MOB_COOKIE)
+                    && stack.get(CookieComponents.MOB) == type), "raw cookies from " + type);
+        }
         helper.succeed();
     }
 

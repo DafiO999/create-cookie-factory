@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_cookie_factory:item/obsidian_cookie",
+    "layer1": "create_cookie_factory:item/obsidian_cookie_dip"
+  }
+}
