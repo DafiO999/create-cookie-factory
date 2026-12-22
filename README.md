@@ -1,16 +1,54 @@
-# Create: Cookie Factory
+<h1 align="center">Create: Cookie Factory</h1>
 
-A [Create](https://modrinth.com/mod/create) addon by **BuildWithoutreason** about baking all kinds of cookies on production lines. Licensed under the [MIT License](LICENSE).
+<p align="center">
+  A <a href="https://modrinth.com/mod/create">Create</a> addon that turns cookie dough into more than thirty kinds of cookies on your production lines, most of them with an effect of their own.
+</p>
 
-## Requirements
+<p align="center">
+  <a href="https://github.com/DafiO999/create-cookie-factory/actions/workflows/build.yml"><img alt="Build" src="https://github.com/DafiO999/create-cookie-factory/actions/workflows/build.yml/badge.svg"></a>
+  <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A">
+  <img alt="NeoForge" src="https://img.shields.io/badge/loader-NeoForge-E68C37">
+  <img alt="Create 6.0.10 or later" src="https://img.shields.io/badge/Create-6.0.10%2B-C59A4A">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
 
-| Minecraft | Loader | Create |
-| --- | --- | --- |
-| 1.21.1 | NeoForge 21.1 | 6.0.10 or a later 6.0 release |
+<p align="center">
+  <img src="images/screenshots/cookie-line.jpg" alt="A cookie production line: a Mechanical Mixer for dough, then a belt that passes a Deployer with cocoa beans, two fans blowing through campfires and a Spout of chocolate" width="100%">
+</p>
 
-Install it on the server and on every client.
+Mix the dough, press something into it, bake it in the wind of a fan, and dip it in chocolate. What you press in, blow through or pour over decides which cookie comes out and what it does to whoever eats it.
 
-## What it adds
+<table>
+  <tr>
+    <td><img src="images/screenshots/mob-cookies.jpg" alt="Ten mobs lined up below a wall of thirty mob cookies, each in the colors of its mob"></td>
+    <td><img src="images/screenshots/resource-cookies.jpg" alt="Sixteen resource cookies, each floating above a block of its resource"></td>
+  </tr>
+  <tr>
+    <td><img src="images/screenshots/three-winds.jpg" alt="Fans blowing through a Blaze Burner, soul fire and water, making Charcoal, Haunted and Soggy Cookies"></td>
+    <td><img src="images/screenshots/giant-cookies.jpg" alt="Giant Cookies with different numbers of slices left on a table under cherry trees, next to one still baking"></td>
+  </tr>
+</table>
+
+## Features
+
+- **Mob Cookies.** Use dough on any mob, even a boss, and the cookie takes its shape. All 80 vanilla mobs give theirs a power, from a creeper's bang to a dragon's roar.
+- **Resource Cookies.** Sixteen metals, gems and dusts, from coal to netherite. Copper calls down lightning, and brass walks you straight up full blocks.
+- **Winds.** Blow a finished cookie through a Blaze Burner, soul fire or water to burn, haunt or soak it.
+- **Chocolate and cream.** Dip any cookie to make its effects last twice as long, or press two into a sandwich to get the effects of both.
+- **Giant Cookies.** Built in Mechanical Crafters, baked where they lie and shared by the slice.
+- **Potato Cannon ammunition.** Every finished cookie can be fired.
+
+## Download
+
+Every push to `main` builds the mod: open the latest [build](https://github.com/DafiO999/create-cookie-factory/actions/workflows/build.yml) and download `jar`. Put the file in your `mods` folder, on the server and on every client.
+
+| Minecraft | Loader | Create | Java |
+| --- | --- | --- | --- |
+| 1.21.1 | NeoForge 21.1 | 6.0.10 or a later 6.0 release | 21 |
+
+[JEI](https://modrinth.com/mod/jei) is optional and shows the recipes.
+
+## All cookies
 
 ### Dough and raw cookies
 
@@ -129,3 +167,7 @@ The JAR lands in `build/libs/`. Create and JEI come from Modrinth at the version
 `./gradlew runGameTestServer` makes every cookie on real Create machines and checks what eating it does.
 
 `python3 -I tools/generate-data.py` rewrites the recipes, tags, models and English text. `python3 -I tools/make-art.py` redraws the textures and the icon and needs Pillow.
+
+## License
+
+[MIT](LICENSE), by **BuildWithoutreason**.
