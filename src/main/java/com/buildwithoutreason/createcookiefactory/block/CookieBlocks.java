@@ -2,12 +2,17 @@ package com.buildwithoutreason.createcookiefactory.block;
 
 import com.buildwithoutreason.createcookiefactory.CookieSounds;
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
+import com.simibubi.create.api.contraption.BlockMovementChecks;
+import com.simibubi.create.api.contraption.BlockMovementChecks.CheckResult;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -16,6 +21,7 @@ import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -133,10 +139,25 @@ public final class CookieBlocks {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, COOKIE_FRAME_ENTITY.get(), (frame, side) -> frame.items());
     }
 
+    /** Whether a block hangs on or lies on its neighbor, so that contraptions carry the two together. */
+    private static CheckResult holdsOnTo(BlockState state, Level level, BlockPos pos, Direction neighbor) {
+        Block block = state.getBlock();
+        if (block instanceof GumdropLampBlock) {
+            return CheckResult.of(neighbor == state.getValue(GumdropLampBlock.FACING).getOpposite());
+        }
+        if (block instanceof WallMountedBlock) {
+            return CheckResult.of(neighbor == state.getValue(WallMountedBlock.FACING).getOpposite());
+        }
+        return block instanceof GiantCookieBlock || block instanceof RawGiantCookieBlock
+                ? CheckResult.of(neighbor == Direction.DOWN) : CheckResult.PASS;
+    }
+
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ENTITIES.register(modBus);
         modBus.addListener(CookieBlocks::capabilities);
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CookieCushionBlock::ride));
+        modBus.addListener((FMLCommonSetupEvent event) ->
+                event.enqueueWork(() -> BlockMovementChecks.registerAttachedCheck(CookieBlocks::holdsOnTo)));
     }
 }

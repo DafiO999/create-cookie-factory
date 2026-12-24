@@ -13,6 +13,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -78,9 +79,15 @@ public final class EffectEvents {
             dropCrumbs(level, player);
             if (player.tickCount % 10 == 0 && isHidden(player)) {
                 level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FORGET_RANGE), mob -> mob.getTarget() == player)
-                        .forEach(mob -> mob.setTarget(null));
+                        .forEach(EffectEvents::forget);
             }
         }
+    }
+
+    /** Piglins, wardens and the like keep their target in memory instead. */
+    private static void forget(Mob mob) {
+        mob.setTarget(null);
+        mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
     }
 
     /** Walking over cookie blocks wears off a few crumbs. */

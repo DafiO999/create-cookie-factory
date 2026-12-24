@@ -72,9 +72,9 @@ public final class CookieItems {
             ITEMS.register("cookie_sandwich", () -> new SandwichItem(new Item.Properties().food(CookieItem.food(5, 1.6F))));
     public static final DeferredItem<BlockItem> RAW_GIANT_COOKIE = ITEMS.registerSimpleBlockItem(CookieBlocks.RAW_GIANT_COOKIE);
     public static final DeferredItem<BlockItem> GIANT_COOKIE = ITEMS.registerSimpleBlockItem(CookieBlocks.GIANT_COOKIE);
-    public static final DeferredItem<BucketItem> CREAM_BUCKET = ITEMS.register("cream_bucket", () -> new BucketItem(
+    public static final DeferredItem<BucketItem> CREAM_BUCKET = ITEMS.register("cream_bucket", () -> new SweetBucketItem(
             SweetFluid.CREAM.source.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
-    public static final DeferredItem<BucketItem> COOKIE_MILK_BUCKET = ITEMS.register("cookie_milk_bucket", () -> new BucketItem(
+    public static final DeferredItem<BucketItem> COOKIE_MILK_BUCKET = ITEMS.register("cookie_milk_bucket", () -> new SweetBucketItem(
             SweetFluid.COOKIE_MILK.source.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     public static final DeferredItem<BlockItem> TALL_GLASS = ITEMS.registerSimpleBlockItem(CookieBlocks.TALL_GLASS);
     public static final DeferredItem<Item> GLASS_OF_COOKIE_MILK =
@@ -178,5 +178,6 @@ public final class CookieItems {
         ITEMS.register(modBus);
         TABS.register(modBus);
         modBus.addListener(CookieGlaze::register);
+        SweetBucketItem.register(modBus);
     }
 }

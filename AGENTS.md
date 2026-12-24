@@ -22,6 +22,8 @@ A resource cookie is listed in three places that must match: `Resource.java` (ef
 
 Support for other mods is data in the "Other mods" part of `tools/generate-data.py`: recipes under `recipe/<kind>/compat/<mod ID>/` that load only next to their mod, and optional tag entries. No code names another mod. Test it with `./gradlew runGameTestServer -PwithMods`, which loads the mods in `gradle/compat-mods.properties`; without it, `CompatTests` only checks that nothing breaks. `-PwithMods` works for `runClient` too. Errors about those mods' own recipes in the log are theirs.
 
+A block that hangs on or lies on another one goes in the `create:brittle` tag in `tools/generate-data.py` and in `CookieBlocks.holdsOnTo`; without both, moving contraptions drop or destroy it. `ContraptionTests` rides such blocks on a bearing.
+
 Settings are in `CookieConfig`, with their names and hints in `SETTINGS` in `tools/generate-data.py`. An effect from a cookie goes through `MobPower.give`, which applies the duration setting.
 
 Create's machines only read a recipe's fixed result. Recipes that must keep what is in the input, such as a mob or a fortune, implement `KeepsContents`.

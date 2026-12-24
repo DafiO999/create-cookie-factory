@@ -31,8 +31,11 @@ public interface CookieEffect {
     };
     CookieEffect STICKY = (cookie, level, eater, boost) -> MobPower.give(eater, CookieMobEffects.STICKY, 60 * boost);
     CookieEffect CINDER = (cookie, level, eater, boost) -> {
-        eater.hurt(level.damageSources().onFire(), 1);
-        eater.igniteForSeconds(2);
+        // Without the protection that follows, the cookie would only burn.
+        if (CookieConfig.EFFECT_DURATION.get() > 0) {
+            eater.hurt(level.damageSources().onFire(), 1);
+            eater.igniteForSeconds(2);
+        }
         MobPower.give(eater, MobEffects.FIRE_RESISTANCE, 60 * boost);
     };
     CookieEffect CARDBOARD = (cookie, level, eater, boost) -> MobPower.give(eater, CookieMobEffects.UNNOTICED, 60 * boost);

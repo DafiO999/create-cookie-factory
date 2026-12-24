@@ -151,7 +151,7 @@ public class CookieItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (!CookieConfig.DESCRIPTIONS.get()) {
+        if (!CookieConfig.showsDescriptions()) {
             return;
         }
         EntityType<?> mob = stack.get(CookieComponents.MOB);
