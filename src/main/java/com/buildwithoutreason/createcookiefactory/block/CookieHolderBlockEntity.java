@@ -69,6 +69,11 @@ public class CookieHolderBlockEntity extends BlockEntity {
         return cookies;
     }
 
+    /** What falls out when the block breaks. */
+    protected List<ItemStack> drops() {
+        return cookies().stream().map(ItemStack::copy).toList();
+    }
+
     /** Puts in as many as fit and returns the rest. */
     public ItemStack put(ItemStack stack) {
         return ItemHandlerHelper.insertItemStacked(items, stack, false);

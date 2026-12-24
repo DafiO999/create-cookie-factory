@@ -52,7 +52,7 @@ public abstract class CookieHolderBlock extends Block implements EntityBlock {
 
     static void drop(BlockState state, Level level, BlockPos pos, BlockState newState) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CookieHolderBlockEntity holder) {
-            holder.cookies().forEach(cookie -> popResource(level, pos, cookie.copy()));
+            holder.drops().forEach(cookie -> popResource(level, pos, cookie));
         }
     }
 

@@ -1,0 +1,14 @@
+{
+  "values": [
+    "create_cookie_factory:giant_cookie",
+    "create_cookie_factory:raw_giant_cookie",
+    "create_cookie_factory:cookie_frame",
+    "create_cookie_factory:neon_cookie_sign",
+    "create_cookie_factory:icing_trim",
+    "create_cookie_factory:red_gumdrop_lamp",
+    "create_cookie_factory:orange_gumdrop_lamp",
+    "create_cookie_factory:yellow_gumdrop_lamp",
+    "create_cookie_factory:green_gumdrop_lamp",
+    "create_cookie_factory:purple_gumdrop_lamp"
+  ]
+}

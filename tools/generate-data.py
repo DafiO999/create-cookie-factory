@@ -277,6 +277,9 @@ for kind in ["block", "item"]:
     tag("create", kind, "seats", [full("cookie_cushion")])
 tag("create", "block", "wrench_pickup", [full(block) for block in [
     "cookie_stand", "cookie_jar", "cookie_frame", "cookie_trophy", "neon_cookie_sign", "oven_timer", *[f"{color}_gumdrop_lamp" for color in GUMDROPS]]])
+# These need a block to hold on to. Contraptions put brittle blocks back last, once that block is there.
+tag("create", "block", "brittle", [full(block) for block in [
+    "giant_cookie", "raw_giant_cookie", "cookie_frame", "neon_cookie_sign", "icing_trim", *[f"{color}_gumdrop_lamp" for color in GUMDROPS]]])
 tag("c", "item", "tools/shield", [full("cookie_shield")])
 tag("minecraft", "item", "enchantable/durability", [full("cookie_shield")])
 # Create 6.0.7 renamed its chocolate tag.

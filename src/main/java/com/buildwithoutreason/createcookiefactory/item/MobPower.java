@@ -117,7 +117,7 @@ public enum MobPower {
     /** Hostile mobs around someone, and the target itself unless it is safe: pets and villagers are never harmed. */
     static List<LivingEntity> monsters(ServerLevel level, LivingEntity target, @Nullable Entity safe, double range) {
         return level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(range),
-                entity -> entity != safe && (entity instanceof Enemy || entity == target));
+                entity -> entity != safe && entity.isAlive() && (entity instanceof Enemy || entity == target));
     }
 
     static void give(LivingEntity target, Holder<MobEffect> effect, int seconds) {

@@ -38,10 +38,17 @@ public final class CookieConfig {
             .comment("Whether cookies say what they do when you point at them.")
             .define("descriptions", true);
 
+    private static final ModConfigSpec CLIENT_SPEC = CLIENT.build();
+
     private CookieConfig() {}
+
+    /** Dedicated servers never load display settings, but other mods may read tooltips there. */
+    public static boolean showsDescriptions() {
+        return CLIENT_SPEC.isLoaded() ? DESCRIPTIONS.get() : DESCRIPTIONS.getDefault();
+    }
 
     static void register(ModContainer mod) {
         mod.registerConfig(ModConfig.Type.SERVER, SERVER.build());
-        mod.registerConfig(ModConfig.Type.CLIENT, CLIENT.build());
+        mod.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
     }
 }

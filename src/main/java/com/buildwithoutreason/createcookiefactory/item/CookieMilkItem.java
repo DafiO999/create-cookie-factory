@@ -2,6 +2,7 @@ package com.buildwithoutreason.createcookiefactory.item;
 
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
 import com.buildwithoutreason.createcookiefactory.block.TallGlassBlock;
+import com.buildwithoutreason.createcookiefactory.effect.CookieMobEffects;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
@@ -34,15 +35,20 @@ public class CookieMilkItem extends ItemNameBlockItem {
                 .usingConvertsTo(CookieItems.TALL_GLASS).build()));
     }
 
-    /** Milk goes well with cookies: helpful effects last longer, though never beyond ten minutes. */
+    /** Milk goes well with cookies: their effects last longer, though never beyond ten minutes. */
     private static void savor(LivingEntity drinker, int sips) {
+        float goldenHearts = drinker.getAbsorptionAmount();
         for (MobEffectInstance active : List.copyOf(drinker.getActiveEffects())) {
             int ticks = Math.min(active.getDuration() + sips * SIP_TICKS, LONGEST_TICKS);
-            if (active.getEffect().value().isBeneficial() && !active.isInfiniteDuration() && ticks > active.getDuration()) {
+            // Haunted Cookies hide you and give you away for equally long, so both effects have to stretch.
+            boolean stretches = active.getEffect().value().isBeneficial() || active.is(CookieMobEffects.HAUNTED);
+            if (stretches && !active.isInfiniteDuration() && ticks > active.getDuration()) {
                 drinker.addEffect(new MobEffectInstance(
                         active.getEffect(), ticks, active.getAmplifier(), active.isAmbient(), active.isVisible(), active.showIcon()));
             }
         }
+        // Adding the effect again fills them up.
+        drinker.setAbsorptionAmount(goldenHearts);
     }
 
     public static void sip(Player player, int sips) {

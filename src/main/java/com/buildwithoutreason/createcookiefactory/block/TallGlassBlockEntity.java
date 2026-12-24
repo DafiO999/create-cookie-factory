@@ -3,6 +3,7 @@ package com.buildwithoutreason.createcookiefactory.block;
 import com.buildwithoutreason.createcookiefactory.CookieSounds;
 import com.buildwithoutreason.createcookiefactory.item.CookieItem;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,10 +46,18 @@ public class TallGlassBlockEntity extends CookieHolderBlockEntity {
         return super.put(stack);
     }
 
-    /** What the milk has made of the cookie so far. */
     @Override
     public ItemStack take(int count) {
-        ItemStack cookie = super.take(count);
+        return soak(super.take(count));
+    }
+
+    @Override
+    protected List<ItemStack> drops() {
+        return super.drops().stream().map(this::soak).toList();
+    }
+
+    /** What the milk has made of the cookie so far. */
+    private ItemStack soak(ItemStack cookie) {
         return cookie.isEmpty() || !isDunked() ? cookie : hasSunk() ? new ItemStack(CookieItems.SOGGY_COOKIE.get()) : CookieItem.dunk(cookie);
     }
 
