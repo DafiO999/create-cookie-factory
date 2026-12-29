@@ -1,0 +1,18 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "create:shaft"
+    },
+    {
+      "type": "neoforge:tag",
+      "amount": 50,
+      "tag": "create_cookie_factory:chocolate"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:chocolate_shaft"
+    }
+  ]
+}

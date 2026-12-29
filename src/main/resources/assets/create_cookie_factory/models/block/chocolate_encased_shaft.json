@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/encased_shaft/block",
+  "textures": {
+    "casing": "create_cookie_factory:block/chocolate_casing",
+    "opening": "create_cookie_factory:block/chocolate_casing_opening"
+  }
+}

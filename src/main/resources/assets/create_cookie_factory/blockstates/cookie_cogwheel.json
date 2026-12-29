@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "create_cookie_factory:block/cookie_cogwheel",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "create_cookie_factory:block/cookie_cogwheel"
+    },
+    "axis=z": {
+      "model": "create_cookie_factory:block/cookie_cogwheel",
+      "x": 90,
+      "y": 180
+    }
+  }
+}

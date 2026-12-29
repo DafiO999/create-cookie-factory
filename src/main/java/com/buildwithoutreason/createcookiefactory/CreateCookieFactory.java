@@ -1,6 +1,7 @@
 package com.buildwithoutreason.createcookiefactory;
 
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
+import com.buildwithoutreason.createcookiefactory.block.CookieKinetics;
 import com.buildwithoutreason.createcookiefactory.client.CookieClient;
 import com.buildwithoutreason.createcookiefactory.effect.CookieMobEffects;
 import com.buildwithoutreason.createcookiefactory.effect.EffectEvents;
@@ -26,6 +27,7 @@ public final class CreateCookieFactory {
         SweetFluid.register(modBus);
         CookieSounds.register(modBus);
         CookieBlocks.register(modBus);
+        CookieKinetics.register(modBus);
         CookieItems.register(modBus);
         CookieRecipes.register(modBus);
         MobCookieHit.register(modBus);

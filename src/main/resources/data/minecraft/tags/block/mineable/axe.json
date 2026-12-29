@@ -1,0 +1,21 @@
+{
+  "values": [
+    "create_cookie_factory:chocolate_shaft",
+    "create_cookie_factory:cookie_cogwheel",
+    "create_cookie_factory:large_cookie_cogwheel",
+    "create_cookie_factory:cookie_casing",
+    "create_cookie_factory:chocolate_casing",
+    "create_cookie_factory:cookie_encased_shaft",
+    "create_cookie_factory:cookie_encased_chocolate_shaft",
+    "create_cookie_factory:cookie_encased_cogwheel",
+    "create_cookie_factory:cookie_encased_cookie_cogwheel",
+    "create_cookie_factory:cookie_encased_large_cogwheel",
+    "create_cookie_factory:cookie_encased_large_cookie_cogwheel",
+    "create_cookie_factory:chocolate_encased_shaft",
+    "create_cookie_factory:chocolate_encased_chocolate_shaft",
+    "create_cookie_factory:chocolate_encased_cogwheel",
+    "create_cookie_factory:chocolate_encased_cookie_cogwheel",
+    "create_cookie_factory:chocolate_encased_large_cogwheel",
+    "create_cookie_factory:chocolate_encased_large_cookie_cogwheel"
+  ]
+}

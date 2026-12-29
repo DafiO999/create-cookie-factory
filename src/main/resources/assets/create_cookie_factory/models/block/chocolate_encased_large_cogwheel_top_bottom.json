@@ -1,0 +1,11 @@
+{
+  "parent": "create:block/encased_large_cogwheel/block_top_bottom",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "casing": "create_cookie_factory:block/chocolate_casing",
+    "particle": "create_cookie_factory:block/chocolate_casing",
+    "side": "create_cookie_factory:block/chocolate_encased_cogwheel_side_connected",
+    "1": "create_cookie_factory:block/chocolate_casing_inside",
+    "4": "create_cookie_factory:block/chocolate_casing_opening"
+  }
+}

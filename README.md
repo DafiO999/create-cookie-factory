@@ -196,6 +196,20 @@ A Mixer turns 2 cookie crumbs and 250 mB of milk into 250 mB of **Cookie Milk**.
 
 Put the glass down and use a cookie on it to dunk it. Take the cookie out when it sparkles, after a second and a half: a dunked cookie is more filling and quicker to eat. Leave it for five and a half seconds and it falls in and comes out as a Soggy Cookie. A full glass is enough for four cookies. A Spout with 100 mB of Cookie Milk dunks cookies on a belt.
 
+### Cookie machines
+
+Cogwheels, a shaft and casings that work together with Create's own.
+
+| Block | How to make it |
+| --- | --- |
+| Chocolate Shaft | pour 50 mB of chocolate over a shaft with a Spout |
+| Cookie Cogwheel | a Chocolate Shaft and a cookie |
+| Large Cookie Cogwheel | a Chocolate Shaft and 2 cookies, or a Cookie Cogwheel and a cookie with a Deployer |
+| Cookie Casing | use a cookie on a stripped log |
+| Chocolate Casing | use a Bar of Chocolate on a stripped log |
+
+Use either casing on a shaft or cogwheel, Create's or a cookie one, to wrap it up. Sneak and use a Wrench to take the casing off again. Casings next to each other join into one large panel. Belts and steam engines only take Create's plain shaft.
+
 ### The bakery
 
 | Block | How to make it | What it does |

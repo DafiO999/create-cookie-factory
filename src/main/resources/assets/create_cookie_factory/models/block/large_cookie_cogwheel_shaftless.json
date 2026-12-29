@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/large_cogwheel_shaftless",
+  "textures": {
+    "4": "create_cookie_factory:block/large_cookie_cogwheel",
+    "particle": "create_cookie_factory:block/cookie_casing_inside"
+  }
+}

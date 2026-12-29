@@ -236,6 +236,18 @@ shaped("oven_timer", [" G ", "SCS", " R "], G="create:cogwheel", S="#c:plates/co
 shaped("bakers_hat", ["WWW", "P P"], W="minecraft:white_wool", P="minecraft:paper")
 shaped("cookie_monocle", [" N ", "NPN", " NS"], N="#c:nuggets/gold", P="#c:glass_panes/colorless", S="#c:strings")
 shaped("cookie_shield", ["LGL", " I "], L="#c:leathers", G="giant_cookie", I="#c:ingots/iron")
+# Create's parts, baked. A Deployer can put them together too.
+CASINGS = {"cookie": COOKIE, "chocolate": "create:bar_of_chocolate"}
+SHAFTS = ["shaft", "chocolate_shaft"]
+COGWHEELS = ["cogwheel", "cookie_cogwheel"]
+create("filling", "chocolate_shaft", [item("create:shaft"), fluid(f"#{MOD}:chocolate", 50)], [out("chocolate_shaft")])
+shapeless("cookie_cogwheel", "chocolate_shaft", COOKIE)
+shapeless("large_cookie_cogwheel", "chocolate_shaft", COOKIE, COOKIE)
+create("deploying", "cookie_cogwheel", [item("chocolate_shaft"), item(COOKIE)], [out("cookie_cogwheel")])
+create("deploying", "large_cookie_cogwheel", [item("cookie_cogwheel"), item(COOKIE)], [out("large_cookie_cogwheel")])
+for name, filling in CASINGS.items():
+    for wood in ["log", "wood"]:
+        create("item_application", f"{name}_casing_from_{wood}", [item(f"#c:stripped_{wood}s"), item(filling)], [out(f"{name}_casing")])
 # By hand, from a bucket to four glasses.
 shapeless("glass_of_cookie_milk", "cookie_milk_bucket", *["tall_glass"] * 4, count=4)
 
@@ -323,13 +335,19 @@ tag("c", "item", "foods/cookie", [full(cookie) for cookie in SPECIAL])
 tag(MOD, "fluid", "cream", [f"{MOD}:cream"])
 tag(MOD, "fluid", "cookie_milk", [f"{MOD}:cookie_milk"])
 CRUMBLY = [*SHAPES, "iced_gingerbread_block", *[f"{name}_{shape}" for name in SHAPES.values() for shape in ("stairs", "slab")], "gingerbread_wall"]
-tag(MOD, "block", "crumbly", [full(block) for block in CRUMBLY])
-tag("minecraft", "block", "mineable/pickaxe", [full(block) for block in CRUMBLY])
+tag(MOD, "block", "crumbly", [full(block) for block in CRUMBLY + ["cookie_casing"]])
+KINETIC = ["chocolate_shaft", "cookie_cogwheel", "large_cookie_cogwheel", *[f"{name}_casing" for name in CASINGS]]
+# What turns inside each cased block.
+CASED = {f"{name}_encased_{large}{inside}": f"create:{large}{inside}" if inside in ("shaft", "cogwheel") else large + inside
+         for name in CASINGS for large, insides in [("", SHAFTS + COGWHEELS), ("large_", COGWHEELS)] for inside in insides}
+for tool in ["pickaxe", "axe"]:
+    tag("minecraft", "block", f"mineable/{tool}", [full(block) for block in (CRUMBLY if tool == "pickaxe" else []) + KINETIC + list(CASED)])
 for kind in ["block", "item"]:
     for shape in ["stairs", "slab"]:
         tag("minecraft", kind, shape.removesuffix("s") + "s", [full(f"{name}_{shape}") for name in SHAPES.values()])
     tag("minecraft", kind, "walls", [full("gingerbread_wall")])
     tag("create", kind, "seats", [full("cookie_cushion")])
+    tag("create", kind, "casing", [full(f"{name}_casing") for name in CASINGS])
 tag("create", "block", "wrench_pickup", [full(block) for block in [
     "cookie_stand", "cookie_jar", "cookie_frame", "cookie_trophy", "neon_cookie_sign", "oven_timer", *[f"{color}_gumdrop_lamp" for color in GUMDROPS]]])
 # These need a block to hold on to. Contraptions put brittle blocks back last, once that block is there.
@@ -382,7 +400,7 @@ def has(block, **properties):
 
 
 SELF_DROPS = ["cookie_stand", "cookie_jar", "cookie_frame", "cookie_trophy", "neon_cookie_sign", "cookie_cushion", "oven_timer", "icing_trim",
-              *[block for block in CRUMBLY if not block.endswith("slab")], *[f"{color}_gumdrop_lamp" for color in GUMDROPS]]
+              *[block for block in CRUMBLY if not block.endswith("slab")], *[f"{color}_gumdrop_lamp" for color in GUMDROPS], *KINETIC]
 for block in SELF_DROPS:
     loot(block, [{"condition": "minecraft:survives_explosion"}])
 for name in SHAPES.values():
@@ -390,6 +408,9 @@ for name in SHAPES.values():
     table(slab, drop(slab, functions=[
         {"function": "minecraft:set_count", "count": 2, "add": False, "conditions": [has(slab, type="double")]},
         {"function": "minecraft:explosion_decay"}]))
+# As with Create's, the casing is free: only what turns in it drops.
+for block, inside in CASED.items():
+    table(block, drop(inside), conditions=[{"condition": "minecraft:survives_explosion"}])
 # A glass somebody drank from is only a glass.
 table("tall_glass", {"type": "minecraft:alternatives", "children": [
     drop("glass_of_cookie_milk", conditions=[has("tall_glass", level="4")]), drop("tall_glass")]},
@@ -637,6 +658,39 @@ for name in ["cookie_stand", "cookie_jar", "cookie_trophy", "cookie_cushion"]:
 write(ASSETS / "models/item/cookie_frame.json", {"parent": f"{MOD}:block/cookie_frame", "display": {
     "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}, "fixed": {"rotation": [0, 180, 0], "scale": [1, 1, 1]}}})
 
+# Create's parts keep the shapes of its models, so that they mesh and connect. Only the textures are cookies.
+AXES = {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90, "y": 180}}
+AXLE = {"0": "chocolate_shaft", "1": "chocolate_shaft_end", "particle": "chocolate_shaft"}
+child("block", "chocolate_shaft", "create:block/shaft", **AXLE)
+child("block", "chocolate_shaft_half", "create:block/shaft_half", **AXLE)
+for name, teeth in [("cookie_cogwheel", "1_2"), ("large_cookie_cogwheel", "4")]:
+    parent = f"create:block/{name.replace('cookie_', '')}"
+    child("block", name, parent, **{"0": "chocolate_shaft", "3": "chocolate_shaft_end", teeth: name, "particle": "cookie_casing_inside"})
+    child("block", f"{name}_shaftless", f"{parent}_shaftless", **{teeth: name, "particle": "cookie_casing_inside"})
+for block in ["chocolate_shaft", "cookie_cogwheel", "large_cookie_cogwheel"]:
+    states(block, {f"axis={axis}": shown(block, **turn) for axis, turn in AXES.items()})
+    as_item(block)
+for name in CASINGS:
+    casing = f"{name}_casing"
+    child("block", casing, "minecraft:block/cube_all", all=casing)
+    states(casing, {"": shown(casing)})
+    as_item(casing)
+    child("block", f"{name}_encased_shaft", "create:block/encased_shaft/block", casing=casing, opening=f"{casing}_opening")
+    for shaft in SHAFTS:
+        states(f"{name}_encased_{shaft}", {f"axis={axis}": shown(f"{name}_encased_shaft", **turn) | {"uvlock": True} for axis, turn in AXES.items()})
+    for large, side in [("", ""), ("large_", "_connected")]:
+        ends = {}
+        for top in [False, True]:
+            for bottom in [False, True]:
+                suffix = "_top" * top + "_bottom" * bottom
+                cased = f"{name}_encased_{large}cogwheel{suffix}"
+                child("block", cased, f"create:block/encased_{large}cogwheel/block{suffix}", "cutout_mipped", casing=casing, particle=casing,
+                      side=f"{name}_encased_cogwheel_side{side}", **{"1": f"{casing}_inside"}, **({"4": f"{casing}_opening"} if suffix else {}))
+                ends |= {f"axis={axis},bottom_shaft={str(bottom).lower()},top_shaft={str(top).lower()}": shown(cased, **turn)
+                         for axis, turn in AXES.items()}
+        for cogwheel in COGWHEELS:
+            states(f"{name}_encased_{large}{cogwheel}", ends)
+
 # Icing hangs from the top edge in drips of different lengths.
 DRIPS = [(0, 2, 5), (2, 4, 7), (4, 5, 5), (5, 7, 4), (7, 8, 6), (8, 10, 8), (10, 11, 6), (11, 13, 4), (13, 14, 5), (14, 16, 6)]
 for name, top in [("icing_trim", 16), ("icing_trim_low", 8)]:
@@ -797,7 +851,8 @@ BLOCK_NAMES = {
     "gingerbread_block": "Gingerbread Block", "iced_gingerbread_block": "Iced Gingerbread Block", "gingerbread_stairs": "Gingerbread Stairs",
     "gingerbread_slab": "Gingerbread Slab", "gingerbread_wall": "Gingerbread Wall", "icing_trim": "Icing Trim",
     "neon_cookie_sign": "Neon Cookie Sign", "cookie_cushion": "Cookie Cushion", "oven_timer": "Oven Timer", "tall_glass": "Tall Glass",
-    **{f"{color}_gumdrop_lamp": f"{color.title()} Gumdrop Lamp" for color in GUMDROPS}}
+    **{f"{color}_gumdrop_lamp": f"{color.title()} Gumdrop Lamp" for color in GUMDROPS},
+    **{block: block.replace("_", " ").title() for block in KINETIC + list(CASED)}}
 for name in RESOURCES:
     NAMES |= {f"raw_{name}_cookie": f"Raw {name.title()} Cookie", f"{name}_cookie": f"{name.title()} Cookie"}
 TOOLTIPS = {
@@ -829,6 +884,10 @@ INFO = {
     "glass_of_cookie_milk": "Drink it, and your helpful effects last 30 seconds longer. Or put it down and dunk up to four cookies in it.",
     "cookie_jar": "Holds four stacks of cookies. Take one, or sneak to take a stack. Everyone will hear it.",
     "cookie_frame": "Hang up a cookie worth honoring. Use a named Name Tag or paper on the frame to change the words on the plaque.",
+    "cookie_cogwheel": "Turns like any cogwheel, and meshes with Create's.",
+    "chocolate_shaft": "Pour chocolate over a shaft with a Spout. It turns like any shaft, but belts and steam engines need a plain one.",
+    "cookie_casing": "Use a cookie on a stripped log. Then use the casing on a shaft or cogwheel to wrap it up.",
+    "chocolate_casing": "Use a Bar of Chocolate on a stripped log. Then use the casing on a shaft or cogwheel to wrap it up.",
     "cookie_trophy": "Awarded for holding a Mob Cookie of every vanilla mob. The advancement counts them for you.",
     "oven_timer": "Each click winds it up by five seconds, up to a minute. Sneak to turn it back to zero. When the time is up, it dings and gives a short redstone signal.",
     "cookie_monocle": "Look at a mob to see what its cookie would do, or at a cookie on display to see what is in it. It also reads the message in a Fortune Cookie.",

@@ -16,6 +16,7 @@ The first version of Create: Cookie Factory. It runs on NeoForge 1.21.1 with any
 - **Crumbs.** Crush cookies you don't want and press the crumbs into a cookie with a random effect.
 - **Cookie Milk.** Mix crumbs into milk and dunk cookies in a glass of it. Take them out in time, or they fall in.
 - **Cookie displays.** Show cookies in a Cookie Stand, a Cookie Jar or a Framed Cookie with a plaque. Collect a cookie of every vanilla mob to earn the Cookie Trophy.
+- **Cookie machines.** Build with Cookie Cogwheels and Chocolate Shafts, and wrap shafts and cogwheels in Cookie or Chocolate Casings. They all connect to Create's own.
 - **Bakery blocks.** Cookie Bricks and Tiles crunch underfoot. Build a gingerbread house with icing and Gumdrop Lamps, and furnish it with a Neon Cookie Sign, Cookie Cushions and an Oven Timer.
 - **Things to wear.** Villagers greet the Baker's Hat, the Cookie Monocle shows what a mob's cookie would do, and the Cookie Shield is edible.
 - **Potato Cannon.** Every cookie is ammunition.

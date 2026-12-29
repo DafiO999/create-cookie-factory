@@ -3,6 +3,7 @@ package com.buildwithoutreason.createcookiefactory.gametest;
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
 import com.buildwithoutreason.createcookiefactory.block.CookieHolderBlockEntity;
+import com.buildwithoutreason.createcookiefactory.block.CookieKinetics;
 import com.buildwithoutreason.createcookiefactory.block.Gumdrop;
 import com.buildwithoutreason.createcookiefactory.block.GumdropLampBlock;
 import com.simibubi.create.AllBlocks;
@@ -117,6 +118,16 @@ public final class ContraptionTests {
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void rawGiantCookiesRideAlong(GameTestHelper helper) {
         cookieOnContraption(helper, CookieBlocks.RAW_GIANT_COOKIE.get());
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void cogwheelsRideAlong(GameTestHelper helper) {
+        cookieOnContraption(helper, CookieKinetics.COOKIE_COGWHEEL.get());
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void casedCogwheelsRideAlong(GameTestHelper helper) {
+        cookieOnContraption(helper, CookieKinetics.COOKIE_CASING.cogwheels().getLast().get());
     }
 
     /** Like torches, wall blocks ride along with the block they hang on, glued or not. */
