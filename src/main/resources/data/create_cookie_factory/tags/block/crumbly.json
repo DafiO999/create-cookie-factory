@@ -10,6 +10,7 @@
     "create_cookie_factory:cookie_tile_slab",
     "create_cookie_factory:gingerbread_stairs",
     "create_cookie_factory:gingerbread_slab",
-    "create_cookie_factory:gingerbread_wall"
+    "create_cookie_factory:gingerbread_wall",
+    "create_cookie_factory:cookie_casing"
   ]
 }

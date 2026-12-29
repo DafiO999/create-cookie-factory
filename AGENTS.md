@@ -26,6 +26,8 @@ A block that hangs on or lies on another one goes in the `create:brittle` tag in
 
 In-game guides are Ponder scenes in `CookiePonder`. `tools/generate-data.py` builds their blocks and copies their texts from the Java code into the language file, so run it after changing a scene. The game tests can't see them, so watch them in the hidden client.
 
+The cogwheels, shaft and casings are in `CookieKinetics`, and `KineticParts` draws them. Their models only put our textures on Create's models, so `kinetics()` in `tools/make-art.py` lays each texture out the way Create's model reads it. `ChocolateShaftBlock` is not a `ShaftBlock` on purpose: Create would swap it for its own shaft. That is why belts and steam engines don't take it.
+
 Settings are in `CookieConfig`, with their names and hints in `SETTINGS` in `tools/generate-data.py`. An effect from a cookie goes through `MobPower.give`, which applies the duration setting.
 
 Create's machines only read a recipe's fixed result. Recipes that must keep what is in the input, such as a mob or a fortune, implement `KeepsContents`.

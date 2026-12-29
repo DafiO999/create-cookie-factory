@@ -3,7 +3,9 @@ package com.buildwithoutreason.createcookiefactory.item;
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
 import com.buildwithoutreason.createcookiefactory.SweetFluid;
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
+import com.buildwithoutreason.createcookiefactory.block.CookieKinetics;
 import com.buildwithoutreason.createcookiefactory.block.Gumdrop;
+import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -97,7 +99,15 @@ public final class CookieItems {
     public static final DeferredItem<Item> GINGERBREAD =
             ITEMS.registerSimpleItem("gingerbread", new Item.Properties().food(CookieItem.food(2, 1.6F)));
 
+    // The cogwheels show where they will go when you point them at another one, as Create's do.
+    public static final DeferredItem<BlockItem> CHOCOLATE_SHAFT = ITEMS.registerSimpleBlockItem(CookieKinetics.CHOCOLATE_SHAFT);
+    public static final DeferredItem<CogwheelBlockItem> COOKIE_COGWHEEL = ITEMS.register("cookie_cogwheel",
+            () -> new CogwheelBlockItem(CookieKinetics.COOKIE_COGWHEEL.get(), new Item.Properties()));
+    public static final DeferredItem<CogwheelBlockItem> LARGE_COOKIE_COGWHEEL = ITEMS.register("large_cookie_cogwheel",
+            () -> new CogwheelBlockItem(CookieKinetics.LARGE_COOKIE_COGWHEEL.get(), new Item.Properties()));
+
     static {
+        CookieKinetics.CASINGS.forEach(casing -> ITEMS.registerSimpleBlockItem(casing.block()));
         Stream.of(CookieBlocks.COOKIE_BRICKS, CookieBlocks.COOKIE_BRICK_STAIRS, CookieBlocks.COOKIE_BRICK_SLAB, CookieBlocks.COOKIE_TILES,
                 CookieBlocks.COOKIE_TILE_STAIRS, CookieBlocks.COOKIE_TILE_SLAB, CookieBlocks.GINGERBREAD_BLOCK, CookieBlocks.ICED_GINGERBREAD_BLOCK,
                 CookieBlocks.GINGERBREAD_STAIRS, CookieBlocks.GINGERBREAD_SLAB, CookieBlocks.GINGERBREAD_WALL, CookieBlocks.ICING_TRIM)

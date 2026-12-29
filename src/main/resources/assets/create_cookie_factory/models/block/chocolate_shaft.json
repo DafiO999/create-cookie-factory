@@ -1,0 +1,8 @@
+{
+  "parent": "create:block/shaft",
+  "textures": {
+    "0": "create_cookie_factory:block/chocolate_shaft",
+    "1": "create_cookie_factory:block/chocolate_shaft_end",
+    "particle": "create_cookie_factory:block/chocolate_shaft"
+  }
+}

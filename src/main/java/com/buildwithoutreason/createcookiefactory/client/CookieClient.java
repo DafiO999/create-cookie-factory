@@ -41,6 +41,7 @@ public final class CookieClient {
         modBus.addListener(CookieClient::fluids);
         modBus.addListener(CookieClient::renderers);
         Monocle.register(modBus);
+        KineticParts.register(modBus);
     }
 
     private static void models(FMLClientSetupEvent event) {

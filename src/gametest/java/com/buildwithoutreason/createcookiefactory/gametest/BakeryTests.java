@@ -20,6 +20,7 @@ import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import com.simibubi.create.content.contraptions.actors.seat.SeatBlock;
 import com.simibubi.create.content.contraptions.actors.seat.SeatEntity;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
+import com.simibubi.create.content.decoration.encasing.EncasedBlock;
 import java.util.List;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
@@ -411,7 +412,8 @@ public final class BakeryTests {
     public static void everyBlockDrops(GameTestHelper helper) {
         for (Block block : BuiltInRegistries.BLOCK) {
             String id = BuiltInRegistries.BLOCK.getKey(block).getPath();
-            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(CreateCookieFactory.MOD_ID) || id.endsWith("aura")) {
+            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(CreateCookieFactory.MOD_ID) || id.endsWith("aura")
+                    || block instanceof EncasedBlock) {  // KineticTests looks after those.
                 continue;
             }
             List<ItemStack> drops = Block.getDrops(block.defaultBlockState(), helper.getLevel(), helper.absolutePos(SPOT), null);

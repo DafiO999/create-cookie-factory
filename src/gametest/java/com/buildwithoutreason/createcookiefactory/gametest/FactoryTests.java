@@ -3,6 +3,7 @@ package com.buildwithoutreason.createcookiefactory.gametest;
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
 import com.buildwithoutreason.createcookiefactory.SweetFluid;
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
+import com.buildwithoutreason.createcookiefactory.block.CookieKinetics;
 import com.buildwithoutreason.createcookiefactory.item.CookieComponents;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
 import com.buildwithoutreason.createcookiefactory.item.Resource;
@@ -264,6 +265,33 @@ public final class FactoryTests {
                 && Component.literal("Hi!").equals(stack.get(CookieComponents.FORTUNE)));
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void deployCogwheel(GameTestHelper helper) {
+        deploy(helper, stack(CookieItems.CHOCOLATE_SHAFT, 1), stack(Items.COOKIE, 1), 1, is(CookieItems.COOKIE_COGWHEEL));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void deployLargeCogwheel(GameTestHelper helper) {
+        deploy(helper, stack(CookieItems.COOKIE_COGWHEEL, 1), stack(Items.COOKIE, 1), 1, is(CookieItems.LARGE_COOKIE_COGWHEEL));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void deployCookieCasing(GameTestHelper helper) {
+        deploy(helper, stack(Items.STRIPPED_OAK_LOG, 1), stack(Items.COOKIE, 1), 1, is(CookieKinetics.COOKIE_CASING.block()));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void deployChocolateCasing(GameTestHelper helper) {
+        deploy(helper, stack(Items.STRIPPED_SPRUCE_WOOD, 1), stack(AllItems.BAR_OF_CHOCOLATE, 1), 1, is(CookieKinetics.CHOCOLATE_CASING.block()));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void pourChocolateShaft(GameTestHelper helper) {
+        spout(helper, AllFluids.CHOCOLATE.get());
+        insert(helper, DEPOT, stack(AllBlocks.SHAFT, 1));
+        expect(helper, DEPOT, 1, is(CookieItems.CHOCOLATE_SHAFT));
+    }
+
     /** One test per resource, each with its own Deployer. */
     @GameTestGenerator
     public static Collection<TestFunction> deployResources() {
@@ -521,7 +549,7 @@ public final class FactoryTests {
         var recipes = helper.getLevel().getRecipeManager();
         long own = recipes.getRecipeIds().filter(id -> id.getNamespace().equals(CreateCookieFactory.MOD_ID)
                 && !id.getPath().contains("/compat/")).count();
-        helper.assertValueEqual(own, 148L, "recipes loaded");
+        helper.assertValueEqual(own, 157L, "recipes loaded");
         helper.assertTrue(craftGiantCookie(helper).is(CookieItems.RAW_GIANT_COOKIE.asItem()), "giant cookie recipe");
         helper.succeed();
     }

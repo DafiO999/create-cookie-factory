@@ -11,7 +11,7 @@ import random
 import shutil
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 RESOURCES = Path("src/main/resources")
 TEXTURES = RESOURCES / "assets/create_cookie_factory/textures"
@@ -1574,6 +1574,207 @@ def giant_side(tones: dict, inside=False) -> Image.Image:
     return image
 
 
+# Create's parts, baked. Their models are Create's own, so each texture is laid out as those expect.
+
+COG_CHIP = colors("w#b5714d m#70371f k#3f1c11")
+COG_BODY = {"4": "#f2b765", "3": "#e59f4d", "2": "#d98d3e", "1": "#c67b34"}
+COG_RIM, COG_SHADE = "#a9622b", "#c37b37"
+
+
+def cog_sheet(size: int, faces: list, chips: list, seed: str) -> Image.Image:
+    """Biscuit with a toasted rim around each face of a model. Faces are left, top, width and height."""
+    dough = mottled([COG_BODY[tone] for tone in "1234"], seed, 1.6, [2, 5, 5, 2])
+    image = Image.new("RGBA", (size, size))
+    for y in range(size):
+        for x in range(size):
+            image.putpixel((x, y), dough.getpixel(((x + 5 * (y // 16)) % 16, y % 16)))
+    for left, top, width, height in faces:
+        for x in range(left, left + width):
+            for y in range(top, top + height):
+                if x in (left, left + width - 1) or y in (top, top + height - 1):
+                    image.putpixel((x, y), rgb(COG_RIM if x == left + width - 1 or y == top + height - 1 else COG_SHADE) + (255,))
+    for x, y, shape in chips:
+        for dy, row in enumerate(shape):
+            for dx, letter in enumerate(row):
+                if letter in COG_CHIP:
+                    image.putpixel((x + dx, y + dy), rgb(COG_CHIP[letter]) + (255,))
+    return image
+
+
+CHIP_BIG = ["wm.", "mmk", ".kk"]
+CHIP_SMALL = ["wm", "mk"]
+
+
+def small_cog() -> Image.Image:
+    # The hub, the plate under it, their edges, then the bars from above, from the side and from their ends.
+    faces = [(8, 0, 12, 12), (0, 0, 8, 8), (0, 8, 8, 4), (0, 12, 12, 3), (14, 12, 18, 3), (14, 16, 18, 4), (10, 16, 3, 4)]
+    chips = [(0, 1, CHIP_SMALL), (6, 0, CHIP_SMALL), (5, 6, CHIP_SMALL), (0, 5, CHIP_SMALL),
+             (8, 2, CHIP_SMALL), (13, 0, CHIP_SMALL), (18, 5, CHIP_SMALL), (15, 10, CHIP_SMALL), (9, 9, CHIP_SMALL),
+             (2, 9, CHIP_SMALL), (3, 12, CHIP_SMALL), (9, 13, CHIP_SMALL), (15, 12, CHIP_SMALL), (28, 17, CHIP_SMALL)]
+    return cog_sheet(32, faces, chips, "small cog")
+
+
+def large_cog() -> Image.Image:
+    # The hub lies inside the plate. Its flanges are the four strips at the top right.
+    faces = [(0, 0, 20, 20), (0, 20, 20, 3), (0, 23, 30, 3), (0, 26, 30, 4), (20, 18, 3, 4)]
+    chips = [(5, 5, CHIP_BIG), (12, 4, CHIP_BIG), (13, 11, CHIP_BIG), (4, 12, CHIP_BIG), (8, 14, CHIP_SMALL), (15, 8, CHIP_SMALL),
+             (1, 1, CHIP_SMALL), (17, 2, CHIP_SMALL), (16, 17, CHIP_SMALL), (0, 16, CHIP_SMALL), (9, 0, CHIP_SMALL),
+             (4, 21, CHIP_SMALL), (13, 20, CHIP_SMALL), (1, 24, CHIP_SMALL), (27, 27, CHIP_SMALL),
+             (22, 3, CHIP_SMALL), (21, 10, CHIP_SMALL), (24, 5, CHIP_SMALL), (27, 9, CHIP_SMALL), (28, 2, CHIP_SMALL), (30, 8, CHIP_SMALL)]
+    image = cog_sheet(32, faces, chips, "large cog")
+    for x in (24, 27, 29, 30):  # The outer edges of the flanges.
+        for y in range(14):
+            image.putpixel((x, y), rgb(COG_SHADE) + (255,))
+    return image
+
+
+def chocolate_shaft(end: bool) -> Image.Image:
+    """The shaft's four pixels are columns 6 to 9. A gloss runs down it, broken by ripples."""
+    image = Image.new("RGBA", (16, 16), rgb(CHOCOLATE["d"]) + (255,))
+    if end:
+        for x in range(6, 10):
+            for y in range(6, 10):
+                image.putpixel((x, y), rgb(CHOCOLATE["l" if 6 < x < 9 and 6 < y < 9 else "m"]) + (255,))
+        return image
+    for y in range(16):
+        for x, tone in enumerate("mlmd" if y % 8 not in (3, 4) else "mmmd" if y % 8 == 3 else "wlmk", 6):
+            image.putpixel((x, y), rgb(CHOCOLATE[tone]) + (255,))
+    return image
+
+
+def casing_inside(kind: str) -> Image.Image:
+    """The wall behind a cogwheel."""
+    if kind == "cookie":
+        return mottled(["#b56f30", "#c98139", "#d68f43"], "inside", 1.8, [3, 5, 2])
+    return mottled([CHOCOLATE["k"], CHOCOLATE["d"], "#5a2c1f"], "chocolate inside", 1.8, [2, 5, 3])
+
+
+def casing_panel(kind: str) -> Image.Image:
+    """The filling of a casing, which goes on over every casing it connects to."""
+    if kind == "cookie":
+        image = mottled([COG_BODY[tone] for tone in "1234"], "casing", 1.8, [2, 5, 5, 2])
+        for x, y, shape in [(3, 3, CHIP_BIG), (10, 5, CHIP_SMALL), (6, 9, CHIP_SMALL), (11, 11, CHIP_BIG), (2, 12, CHIP_SMALL), (13, 1, CHIP_SMALL)]:
+            for dy, row in enumerate(shape):
+                for dx, letter in enumerate(row):
+                    if letter in COG_CHIP:
+                        image.putpixel((x + dx, y + dy), rgb(COG_CHIP[letter]) + (255,))
+        return image
+    # A bar of chocolate: squares of eight pixels with a slanted edge.
+    image = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            i, j = x % 8, y % 8
+            tone = "k" if 7 in (i, j) else "l" if 0 in (i, j) else "d" if 6 in (i, j) else "m"
+            image.putpixel((x, y), rgb(CHOCOLATE["w" if (i, j) in ((0, 0), (2, 2)) else tone]) + (255,))
+    return image
+
+
+# The frame, from the outside in, and the stud on its corners.
+FRAMES = {"cookie": (["#8a4a22", "#d79a55", "#a9622b"], "#fff7ea", "#e2cba9"),
+          "chocolate": (["#7a4a12", "#f3c552", "#b87a1f"], "#fff0b0", "#c98d2a")}
+
+
+def casing(kind: str, up=False, down=False, left=False, right=False, corners=(False, False, False, False)) -> Image.Image:
+    """A framed panel. The frame is missing where the casing connects, but for the corners that have no neighbor."""
+    image = casing_panel(kind)
+    tones, stud, shadow = FRAMES[kind]
+    open_corners = dict(zip([(0, 0), (1, 0), (0, 1), (1, 1)], corners))
+    for y in range(16):
+        for x in range(16):
+            near = [15 if joined else distance for joined, distance in ((up, y), (down, 15 - y), (left, x), (right, 15 - x))]
+            depth = min(near)
+            side = (x > 7, y > 7)
+            if (down if side[1] else up) and (right if side[0] else left) and not open_corners[side]:
+                depth = min(depth, max(min(x, 15 - x), min(y, 15 - y)))
+            if depth < 3:
+                image.putpixel((x, y), rgb(tones[depth]) + (255,))
+            elif depth == 3 and (y < 8 and near[0] == 3 or x < 8 and near[2] == 3):
+                shade(image, x, y, -.3)
+    for (right_side, low), joined in open_corners.items():
+        if not joined and (down if low else up) == (right if right_side else left):
+            x, y = 13 if right_side else 1, 13 if low else 1
+            for dx in range(2):
+                for dy in range(2):
+                    image.putpixel((x + dx, y + dy), rgb(shadow if dx and dy else stud) + (255,))
+    return image
+
+
+def casing_sheet(kind: str) -> Image.Image:
+    """All the ways a casing can connect, each where Create's connected textures look for it."""
+    sheet = Image.new("RGBA", (128, 128))
+    for bits in range(256):
+        up, down, left, right, *corners = (bool(bits >> i & 1) for i in range(8))
+        top_left, top_right, bottom_left, bottom_right = corners
+        # Create only asks about a corner between two connected sides.
+        if (top_left > (up and left)) or (top_right > (up and right)) or (bottom_left > (down and left)) or (bottom_right > (down and right)):
+            continue
+        x, y = up + 2 * down, left + 2 * right
+        ends = 4 - up - down - left - right
+        if ends == 0:
+            x, y = x + top_right + 2 * top_left, y + 2 * bottom_right + bottom_left
+        elif ends == 1:
+            row, first, second = next(case for joined, case in [
+                (right, (4, bottom_left, top_left)), (left, (5, bottom_right, top_right)),
+                (down, (6, top_left, top_right)), (up, (7, bottom_left, bottom_right))] if not joined)
+            if first or second:
+                x, y = first + 2 * second - 1, row
+        elif ends == 2 and any(corners):
+            x += 3
+        sheet.paste(casing(kind, up, down, left, right, corners), (16 * x, 16 * y))
+    return sheet
+
+
+def casing_opening(kind: str) -> Image.Image:
+    """The end of a casing with a hole for the shaft."""
+    image = casing_inside(kind)
+    tones, _, _ = FRAMES[kind]
+    for y in range(16):
+        for x in range(16):
+            reach = max(abs(x - 7.5), abs(y - 7.5))
+            if reach < 3:
+                image.putpixel((x, y), rgb("#1c0b08") + (255,))
+            elif reach < 4:
+                image.putpixel((x, y), rgb(tones[1] if x + y < 15 else tones[2]) + (255,))
+            elif reach < 6:
+                shade(image, x, y, -.12)
+    return image
+
+
+def cased_side(kind: str, first=False, last=False) -> Image.Image:
+    """The side of a casing with a slot for the teeth. The slot is open at an end that connects."""
+    image = casing(kind)
+    tones, _, _ = FRAMES[kind]
+    for x in range(16):
+        inside = (first or x > 2) and (last or x < 13)
+        if (first and x < 3) or (last and x > 12):  # The frame goes on along the slot.
+            for y in range(16):
+                depth = min(y, 15 - y)
+                image.putpixel((x, y), rgb(tones[depth]) + (255,) if depth < 3 else casing_panel(kind).getpixel((x, y)))
+        if inside:
+            image.putpixel((x, 5), rgb(tones[2]) + (255,))
+            image.putpixel((x, 10), rgb(tones[1]) + (255,))
+            for y in range(6, 10):
+                image.putpixel((x, y), (0, 0, 0, 0))
+    return image
+
+
+def cased_side_sheet(kind: str) -> Image.Image:
+    sheet = Image.new("RGBA", (32, 32))
+    for i in range(4):
+        sheet.paste(cased_side(kind, first=i % 2 == 1, last=i >= 2), (16 * (i % 2), 16 * (i // 2)))
+    return sheet
+
+
+def kinetics() -> dict[str, Image.Image]:
+    parts = {"cookie_cogwheel": small_cog(), "large_cookie_cogwheel": large_cog(),
+             "chocolate_shaft": chocolate_shaft(False), "chocolate_shaft_end": chocolate_shaft(True)}
+    for kind in FRAMES:
+        parts |= {f"{kind}_casing": casing(kind), f"{kind}_casing_connected": casing_sheet(kind),
+                  f"{kind}_casing_inside": casing_inside(kind), f"{kind}_casing_opening": casing_opening(kind),
+                  f"{kind}_encased_cogwheel_side": cased_side(kind), f"{kind}_encased_cogwheel_side_connected": cased_side_sheet(kind)}
+    return parts
+
+
 def blocks() -> dict[str, Image.Image]:
     top, side = cushion()
     crust, pale = baked(BAKED), dough("#f3dfb0")
@@ -1592,6 +1793,7 @@ def blocks() -> dict[str, Image.Image]:
         "bakers_hat": cloth(False), "bakers_hat_top": cloth(True), "monocle_gold": monocle_gold(),
         "monocle_lens": glass(0, 0, 15, 15, [(3, 6), (4, 5), (5, 4), (6, 3), (3, 7), (4, 6), (11, 12), (12, 11)]),
         "giant_cookie_top": giant_top(crust), "giant_cookie_side": giant_side(crust), "giant_cookie_inside": giant_side(baked("#efb673"), True),
+        **kinetics(),
         # The raw block is tinted browner as it bakes, so it starts nearly white.
         "raw_giant_cookie_top": giant_top(pale), "raw_giant_cookie_side": giant_side(pale)}
 
@@ -1822,7 +2024,7 @@ def save_neon(name: str, art: str):
         {"animation": {"frames": [{"index": index, "time": time} for index, time in frames]}}, indent=2) + "\n")
 
 
-# The mod icon
+# The mod icon: a cookie in the shape of Create's cogwheel, on a round blueprint badge
 
 ICON = 512
 CENTER = ICON / 2
@@ -1830,53 +2032,165 @@ RADIUS = 238
 RIM = 13
 EDGE = 4
 GRID = 64
-ART = 34  # The cookie cog is pixel art on a 34x34 grid,
-PIXEL = 12  # drawn with 12-pixel squares.
+COG = 430  # Size of the cogwheel in pixels.
+OUTLINE = 10
+TURN, TILT, LEAN = -27, 22, 6  # How the cogwheel faces the viewer, in degrees.
+SUN = (-.42, .62, .74)
+TEXELS = 2  # Per unit of length. A block is 16 units wide.
+
+COG_DOUGH = ["#cf7f35", "#e09443", "#eda955", "#f8c275"]
+BIG = [".mm.", "mwmk", "mmkk", ".kk."]
+SMALL = ["wm.", "mmk", ".kk"]
+FRONT, TOP, RIGHT = (2, 1), (1, 1), (0, 1)  # Axis and side of a box's face.
 
 
-def cog() -> Image.Image:
-    """A baked cookie shaped like a cogwheel, with chocolate chips and a white outline."""
-    middle = ART / 2
-    inside = set()
-    for y in range(ART):
-        for x in range(ART):
-            dx, dy = x + 0.5 - middle, y + 0.5 - middle
-            # Eight teeth of even width around a round body.
-            turn = math.atan2(dy, dx)
-            off = turn - round(turn / (math.tau / 8)) * (math.tau / 8)
-            reach = math.hypot(dx, dy)
-            if reach < 12.6 or (abs(reach * math.sin(off)) < 2.9 and reach * math.cos(off) < 15.6):
-                inside.add((x, y))
+def dot(a, b):
+    return sum(p * q for p, q in zip(a, b))
 
-    def around(p, reach=1):
-        return [(p[0] + i, p[1] + j) for i in range(-reach, reach + 1) for j in range(-reach, reach + 1)]
 
-    image = Image.new("RGBA", (ART, ART))
-    outline = {q for p in inside for q in around(p)} - inside
-    for p in outline:
-        if 0 <= p[0] < ART and 0 <= p[1] < ART:
-            image.putpixel(p, (255, 255, 255, 255))
-    tones = baked(BAKED)
-    crumb = mottled([tones["2"], tones["3"], tones["4"]], "icon", 1.5, [2, 6, 1])
-    for x, y in inside:
-        near = [q in inside for q in ((x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1))]
-        light = (x - middle) + (y - middle)
-        if not all(near):
-            color = tones["T"] if near[2] and near[3] else tones["R"] if near[3] else tones["B"]
-        elif any(q not in inside for q in around((x, y), 2)):
-            color = tones["4"] if light < 0 else tones["1"]
-        elif y + 2 < ART and (x, y + 2) not in inside:
-            color = tones["1"]
-        else:
-            color = crumb.getpixel((x % 16, y % 16))[:3] if light < 12 else tones["2"]
-        image.putpixel((x, y), rgb(color) + (255,))
+def spin(a, b, degrees):
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return a * c - b * s, a * s + b * c
 
-    chip = {(1, 0): 0, (2, 0): 0, (0, 1): 0, (1, 1): 1, (2, 1): 0, (3, 1): 2, (0, 2): 0, (1, 2): 0, (2, 2): 2, (3, 2): 2,
-            (1, 3): 2, (2, 3): 2}
-    shades = [(110, 62, 34, 255), (160, 100, 62, 255), (62, 31, 16, 255)]
-    for left, top in [(10, 8), (19, 7), (7, 15), (15, 14), (23, 14), (10, 22), (19, 21)]:
-        for (dx, dy), shade in chip.items():
-            image.putpixel((left + dx, top + dy), shades[shade])
+
+def view(p):
+    """A point as the viewer sees it: right, up and towards them."""
+    x, y, z = p
+    z, x = spin(z, x, TURN)
+    y, z = spin(y, z, TILT)
+    x, y = spin(x, y, LEAN)
+    return x, y, z
+
+
+class Box:
+    """A box from low to high, turned around the axle, which runs along z. skin(axis, side, i, j, width, height) colors a texel."""
+
+    def __init__(self, low, high, skin, turn=0):
+        self.low, self.high, self.skin, self.turn = low, high, skin, turn
+
+    def out(self, p):
+        return (*spin(p[0], p[1], self.turn), p[2])
+
+    def blocks(self, start, way) -> bool:
+        """Whether a ray hits the box."""
+        start, way = ((*spin(p[0], p[1], -self.turn), p[2]) for p in (start, way))
+        near, far = 1e-3, 1e9
+        for low, high, s, w in zip(self.low, self.high, start, way):
+            if abs(w) < 1e-9:
+                if not low < s < high:
+                    return False
+                continue
+            a, b = sorted(((low - s) / w, (high - s) / w))
+            near, far = max(near, a), min(far, b)
+        return near < far
+
+
+def cog_cookie(seed: int, chips: dict):
+    """Baked dough with toasted rims. chips are maps by face, each with the texel of its lower left corner."""
+    rng = random.Random(seed)
+    grain = [[rng.random() for _ in range(40)] for _ in range(80)]
+    spots = {(axis, side, i + x, j + y): COG_CHIP[letter]
+             for (axis, side), placed in chips.items() for i, j, art in placed
+             for y, line in enumerate(reversed(art)) for x, letter in enumerate(line) if letter != "."}
+
+    def soft(i, j, size):
+        x, y = int(i / size), int(j / size)
+        a, b = i / size - x, j / size - y
+        at = lambda u, v: grain[u % 80][v % 40]
+        return (at(x, y) * (1 - a) + at(x + 1, y) * a) * (1 - b) + (at(x, y + 1) * (1 - a) + at(x + 1, y + 1) * a) * b
+
+    def skin(axis, side, i, j, width, height):
+        if (axis, side, i, j) in spots:
+            return spots[axis, side, i, j]
+        x = i + axis * 20
+        level = .62 * soft(x + 7, j + 3, 4.3) + .25 * soft(x + 31, j + 11, 2) + .13 * grain[x % 80][(j + 17) % 40]
+        color = COG_DOUGH[sum(level >= step for step in (.36, .5, .63))]
+        if axis != 2:
+            return mix(color, "#a8602a", .38)
+        rim = min(i, width - 1 - i, j, height - 1 - j)
+        return mix(color, "#96501f", .62) if rim == 0 else mix(color, "#c77a33", .3) if rim == 1 else color
+    return skin
+
+
+def chocolate_axle(axis, side, i, j, width, height):
+    return "#8a4c30" if axis == 2 and 1 < i < width - 2 and 1 < j < height - 2 else "#5c2c1b"
+
+
+def cogwheel() -> list[Box]:
+    """Four bars whose ends are the eight teeth, a plate, a hub and the axle."""
+    bars = [(0, {FRONT: [(1, 1, BIG), (31, 2, SMALL)], TOP: [(31, 2, SMALL)]}),
+            (45, {FRONT: [(2, 2, SMALL), (31, 1, BIG)], TOP: [(32, 1, SMALL)]}),
+            (90, {FRONT: [(1, 2, SMALL), (31, 1, BIG)], RIGHT: [(2, 1, SMALL)]}),
+            (-45, {FRONT: [(1, 1, BIG), (32, 1, SMALL)]})]
+    # Each bar is a hair thicker than the last, so that crossing faces don't flicker.
+    boxes = [Box((-9, -1.5, -1.5 - .004 * k), (9, 1.5, 1.5 + .004 * k), cog_cookie(55 + turn, chips), turn)
+             for k, (turn, chips) in enumerate(bars)]
+    plate = {FRONT: [(0, 17, BIG), (15, 20, BIG), (20, 7, BIG), (5, 0, BIG), (16, 1, SMALL), (1, 6, SMALL)],
+             TOP: [(14, 1, BIG)], RIGHT: [(8, 1, BIG)]}
+    hub = {FRONT: [(0, 12, BIG), (11, 12, BIG), (12, 2, BIG), (4, 0, SMALL)]}
+    return boxes + [Box((-6, -6, -1.45), (6, 6, 1.7), cog_cookie(3, plate)), Box((-4, -4, -2.3), (4, 4, 2.7), cog_cookie(5, hub)),
+                    Box((-2, -2, -8), (2, 2, 4.4), chocolate_axle)]
+
+
+def lit(boxes: list[Box], box: Box, spot, facing, sun, color) -> tuple:
+    light = max(0, dot(facing, sun))
+    if light and any(other.blocks(spot, sun) for other in boxes if other is not box):
+        light *= .4
+    level = .34 + .86 * light
+    if level > .8:
+        return mix(color, "#ffecb0", min(.38, (level - .8) * .9)) + (255,)
+    return mix(color, "#40141e", min(.7, (.8 - level) * .86)) + (255,)
+
+
+def cog(size: int) -> Image.Image:
+    """The cogwheel in a picture of the given size, with every texel lit on its own."""
+    boxes = cogwheel()
+    axes = [view(axis) for axis in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+    sun = tuple(dot(axis, SUN) / math.hypot(*SUN) for axis in axes)
+    corners = [view(box.out((x, y, z))) for box in boxes for x in (box.low[0], box.high[0])
+               for y in (box.low[1], box.high[1]) for z in (box.low[2], box.high[2])]
+    left, right = min(p[0] for p in corners), max(p[0] for p in corners)
+    bottom, top = min(p[1] for p in corners), max(p[1] for p in corners)
+    zoom = COG / ICON * size / max(right - left, top - bottom)
+    middle_x, middle_y = size / 2 - (left + right) / 2 * zoom, size / 2 + (bottom + top) / 2 * zoom
+
+    image = Image.new("RGBA", (size, size))
+    px = image.load()
+    depth = [-math.inf] * (size * size)
+    for box in boxes:
+        for axis, side in ((axis, side) for axis in range(3) for side in (0, 1)):
+            facing = box.out([(1 if side else -1) if k == axis else 0 for k in range(3)])
+            if view(facing)[2] <= 1e-3:
+                continue
+            u, v = [k for k in range(3) if k != axis]
+            wide, high = box.high[u] - box.low[u], box.high[v] - box.low[v]
+            across, up = round(wide * TEXELS), round(high * TEXELS)
+
+            def at(a, b):
+                p = [0, 0, 0]
+                p[axis] = (box.high if side else box.low)[axis]
+                p[u], p[v] = box.low[u] + a, box.low[v] + b
+                return box.out(p)
+
+            texels = [[lit(boxes, box, [p + n * .06 for p, n in zip(at((i + .5) * wide / across, (j + .5) * high / up), facing)],
+                           facing, sun, box.skin(axis, side, i, j, across, up)) for j in range(up)] for i in range(across)]
+            start = view(at(0, 0))
+            a, b = ([p - q for p, q in zip(view(at(*step)), start)] for step in ((1, 0), (0, 1)))
+            area = a[0] * b[1] - a[1] * b[0]
+            face = [view(at(i, j)) for i in (0, wide) for j in (0, high)]
+            columns = [middle_x + p[0] * zoom for p in face]
+            lines = [middle_y - p[1] * zoom for p in face]
+            for y in range(int(min(lines)), int(max(lines)) + 2):
+                dy = (middle_y - y - .5) / zoom - start[1]
+                for x in range(int(min(columns)), int(max(columns)) + 2):
+                    dx = (x + .5 - middle_x) / zoom - start[0]
+                    i, j = (dx * b[1] - dy * b[0]) / area, (a[0] * dy - a[1] * dx) / area
+                    if not (0 <= i < wide and 0 <= j < high):
+                        continue
+                    near = start[2] + a[2] * i + b[2] * j
+                    if near > depth[y * size + x]:
+                        depth[y * size + x] = near
+                        px[x, y] = texels[int(i * across / wide)][int(j * up / high)]
     return image
 
 
@@ -1915,17 +2229,26 @@ def badge() -> Image.Image:
 
 
 def icon() -> Image.Image:
-    art = cog().resize((ART * PIXEL, ART * PIXEL), Image.NEAREST)
-    corner = (ICON - ART * PIXEL) // 2
-    out = badge()
-    alpha = Image.new("L", out.size, 0)
-    alpha.paste(art.getchannel("A"), (corner, corner + 10))
-    alpha = alpha.filter(ImageFilter.GaussianBlur(8)).point(lambda a: a * 0.45)
-    shadow = Image.new("RGBA", out.size, (15, 40, 80, 0))
-    shadow.putalpha(alpha)
-    out = Image.alpha_composite(out, shadow)
-    out.alpha_composite(art, (corner, corner))
-    return out
+    scale = 2  # Draw large, then shrink for smooth edges.
+    art = cog(ICON * scale)
+    shape = art.getchannel("A")
+    outline = shape
+    for reach in (OUTLINE * scale, OUTLINE * scale * .6):
+        for step in range(32):
+            turn = math.tau * step / 32
+            outline = ImageChops.lighter(outline, ImageChops.offset(shape, round(reach * math.cos(turn)), round(reach * math.sin(turn))))
+    outline = outline.resize((ICON, ICON), Image.LANCZOS)
+
+    disc = Image.new("L", (ICON * 4, ICON * 4), 0)
+    ImageDraw.Draw(disc).ellipse([(CENTER - RADIUS) * 4] * 2 + [(CENTER + RADIUS) * 4] * 2, fill=255)
+    shadow = ImageChops.offset(outline, 3, 12).filter(ImageFilter.GaussianBlur(9)).point(lambda a: a * .5)
+    shadow = ImageChops.multiply(shadow, disc.resize((ICON, ICON), Image.LANCZOS))
+    layers = [badge()]
+    for mask, color in ((shadow, (12, 34, 78)), (outline, (255, 255, 255))):
+        layer = Image.new("RGBA", (ICON, ICON), color)
+        layer.putalpha(mask)
+        layers.append(layer)
+    return layered(*layers, art.resize((ICON, ICON), Image.LANCZOS))
 
 
 def main():

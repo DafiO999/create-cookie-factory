@@ -1,0 +1,16 @@
+{
+  "type": "create:item_application",
+  "ingredients": [
+    {
+      "tag": "c:stripped_logs"
+    },
+    {
+      "item": "minecraft:cookie"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_cookie_factory:cookie_casing"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "create:block/large_cogwheel",
+  "textures": {
+    "0": "create_cookie_factory:block/chocolate_shaft",
+    "3": "create_cookie_factory:block/chocolate_shaft_end",
+    "4": "create_cookie_factory:block/large_cookie_cogwheel",
+    "particle": "create_cookie_factory:block/cookie_casing_inside"
+  }
+}
