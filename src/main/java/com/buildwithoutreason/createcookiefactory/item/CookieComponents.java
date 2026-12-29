@@ -35,7 +35,7 @@ public final class CookieComponents {
             COMPONENTS.registerComponentType("dunked", builder -> builder
                     .persistent(Codec.unit(Unit.INSTANCE))
                     .networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
-    /** A message someone put into a fortune cookie. Without one, eating it picks a fortune. */
+    /** The message someone put into a fortune cookie. Without one, its paper is empty. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Component>> FORTUNE =
             COMPONENTS.registerComponentType("fortune", builder -> builder
                     .persistent(ComponentSerialization.FLAT_CODEC)

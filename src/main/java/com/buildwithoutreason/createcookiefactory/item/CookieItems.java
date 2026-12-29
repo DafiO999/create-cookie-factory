@@ -39,7 +39,8 @@ public final class CookieItems {
             ITEMS.register("raw_mob_cookie", () -> new RawMobCookieItem(new Item.Properties()));
     public static final DeferredItem<Item> RAW_CINDER_COOKIE = ITEMS.registerSimpleItem("raw_cinder_cookie");
     public static final DeferredItem<Item> RAW_CARDBOARD_COOKIE = ITEMS.registerSimpleItem("raw_cardboard_cookie");
-    public static final DeferredItem<Item> RAW_FORTUNE_COOKIE = ITEMS.registerSimpleItem("raw_fortune_cookie");
+    public static final DeferredItem<Item> RAW_FORTUNE_COOKIE =
+            ITEMS.register("raw_fortune_cookie", () -> new RawFortuneCookieItem(new Item.Properties()));
     public static final DeferredItem<Item> RAW_STUDY_COOKIE = ITEMS.registerSimpleItem("raw_study_cookie");
     public static final DeferredItem<Item> RAW_REDSTONE_COOKIE = ITEMS.registerSimpleItem("raw_redstone_cookie");
     public static final Map<Resource, DeferredItem<Item>> RAW_RESOURCE_COOKIES = resources("raw_", Resource::raw);
@@ -179,5 +180,6 @@ public final class CookieItems {
         TABS.register(modBus);
         modBus.addListener(CookieGlaze::register);
         SweetBucketItem.register(modBus);
+        RawFortuneCookieItem.register(modBus);
     }
 }

@@ -35,8 +35,9 @@ Mix the dough, press something into it, bake it in the wind of a fan, and dip it
 
 ## Features
 
-- **Mob Cookies.** Use dough on any mob, even a boss, and the cookie takes its shape. All 80 vanilla mobs give theirs a power, from a creeper's bang to a dragon's roar.
+- **Mob Cookies.** Use dough on any mob, even a boss, and the cookie takes its shape. All 80 vanilla mobs give theirs a power, from a creeper's bang to a dragon's roar. Ten biscuit shapes show what kind of mob it is.
 - **Resource Cookies.** Sixteen metals, gems and dusts, from coal to netherite. Copper calls down lightning, and brass walks you straight up full blocks.
+- **Fortune Cookies.** Write your own message, bake it in and give the cookie to someone. An in-game guide shows how.
 - **Winds.** Blow a finished cookie through a Blaze Burner, soul fire or water to burn, haunt or soak it.
 - **Chocolate and cream.** Dip any cookie to make its effects last twice as long, or press two into a sandwich to get the effects of both.
 - **Giant Cookies.** Built in Mechanical Crafters, baked where they lie and shared by the slice.
@@ -80,21 +81,23 @@ A Mechanical Mixer turns 1 wheat flour, 1 sugar and 250 mB of water into 2 **coo
 | --- | --- | --- | --- |
 | Raw Cookie | Deployer | cocoa beans | 8 |
 | Raw Mob Cookie | Deployer or by hand, used on a mob | nothing, and the mob is unharmed | 4 |
-| Raw Fortune Cookie | Deployer | paper, named in an Anvil for your own message | 4 |
+| Raw Fortune Cookie | Deployer | paper, see below for the message | 4 |
 | Raw Redstone Cookie | Deployer | redstone dust | 4 |
 | Raw Study Cookie | Deployer | experience nugget | 1 |
 | Raw Cinder Cookie | heated Mixer | cinder flour | 4 |
 | Raw Cardboard Cookie | Mixer | pulp | 4 |
 | Raw resource cookies, 16 kinds | Deployer | a nugget, gem or dust, see below | 4 |
 
-Bake them with an Encased Fan blowing through fire, or in a furnace, a smoker or a campfire. Like other food, raw cookies burn away in the wind of lava or a lit Blaze Burner.
+Use Raw Fortune Cookies to write the message inside. It goes into the whole stack in your hand, and if you write nothing, it stays empty. To write many at once, name the paper in an Anvil: its name becomes the message. Hold W while pointing at a Fortune Cookie in your inventory to watch how it's made.
+
+Bake raw cookies with an Encased Fan blowing through fire, or in a furnace, a smoker or a campfire. Like other food, raw cookies burn away in the wind of lava or a lit Blaze Burner.
 
 ### Cookies
 
 | Cookie | How to make it | What it does |
 | --- | --- | --- |
 | Mob Cookie | bake | depends on the mob, see below |
-| Fortune Cookie | bake | tells your fortune, or the message on the paper |
+| Fortune Cookie | bake | tells you the message inside |
 | Redstone Cookie | bake | you give off a redstone signal for 30 seconds |
 | Study Cookie | bake | gives the experience of its nugget |
 | Cinder Cookie | bake | burns you briefly, then a minute of fire resistance |
@@ -138,7 +141,22 @@ Redstone has its own cookie above.
 
 ### Mob cookies
 
-Every mob works, bosses and mobs from other mods included. Every vanilla mob has a power:
+Every mob works, bosses and mobs from other mods included. The biscuit's shape shows what kind of mob it is:
+
+| Shape | Mobs |
+| --- | --- |
+| Crimped circle | farm animals, mounts and mobs from other mods |
+| Heart | pets and wild animals |
+| Shell | water creatures |
+| Tombstone | the undead |
+| Toothed square | creepers, spiders, slimes and other monsters |
+| Sunburst | mobs of the Nether |
+| Hexagon | mobs of the End |
+| House | villagers and golems |
+| Shield | raiders and witches |
+| Crown | bosses |
+
+Every vanilla mob has a power:
 
 | Mobs | Power |
 | --- | --- |

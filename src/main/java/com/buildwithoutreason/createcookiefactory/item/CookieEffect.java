@@ -18,8 +18,6 @@ import net.minecraft.world.item.ItemStack;
 /** What eating a cookie does besides feeding. Runs on the server only. */
 @FunctionalInterface
 public interface CookieEffect {
-    int FORTUNES = 24;
-
     /** @param boost how many times longer effects last: 2 for a dipped cookie, otherwise 1 */
     void eat(ItemStack cookie, ServerLevel level, LivingEntity eater, int boost);
 
@@ -43,11 +41,8 @@ public interface CookieEffect {
     CookieEffect STUDY = (cookie, level, eater, boost) -> ExperienceOrb.award(level, eater.position(), CookieConfig.STUDY_EXPERIENCE.get());
     CookieEffect FORTUNE = (cookie, level, eater, boost) -> {
         if (eater instanceof Player player) {
-            Component written = cookie.get(CookieComponents.FORTUNE);
-            Component fortune = written != null ? written
-                    : Component.translatable("fortune.create_cookie_factory." + (1 + level.random.nextInt(FORTUNES)));
-            player.sendSystemMessage(Component.translatable("fortune.create_cookie_factory", fortune)
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+            player.sendSystemMessage(Component.translatable("fortune.create_cookie_factory",
+                    cookie.getOrDefault(CookieComponents.FORTUNE, Component.empty())).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         }
     };
     CookieEffect CLOCKWORK = (cookie, level, eater, boost) -> {
@@ -71,9 +66,9 @@ public interface CookieEffect {
     };
     CookieEffect SANDWICH = (cookie, level, eater, boost) ->
             Sandwich.cookies(cookie).forEach(inner -> CookieItem.applyEffect(inner, level, eater, boost));
-    /** Study cookies are left out: crumbs would turn cheap cookies into experience. */
+    /** Left out are study cookies, or crumbs would turn cheap cookies into experience, and fortunes, which nobody wrote. */
     List<Supplier<CookieEffect>> CRUMBS = List.of(() -> CHARCOAL, () -> HAUNTED, () -> STICKY, () -> CINDER, () -> CARDBOARD,
-            () -> REDSTONE, () -> FORTUNE, () -> CLOCKWORK, () -> (cookie, level, eater, boost) ->
+            () -> REDSTONE, () -> CLOCKWORK, () -> (cookie, level, eater, boost) ->
                     Util.getRandom(Resource.values(), level.random).effect().eat(cookie, level, eater, boost), () -> (cookie, level, eater, boost) ->
                     Util.getRandom(MobPower.values(), level.random).apply(level, eater, eater, boost));
     CookieEffect CRUMB = (cookie, level, eater, boost) ->

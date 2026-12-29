@@ -2,8 +2,11 @@
 """Writes recipes, tags, loot tables, models and the English text. Run from the repository root:
     python3 -I tools/generate-data.py
 """
+import gzip
 import json
+import re
 import shutil
+import struct
 from pathlib import Path
 
 RESOURCES = Path("src/main/resources")
@@ -15,6 +18,58 @@ ASSETS = RESOURCES / "assets" / MOD
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+
+
+def nbt(value):
+    """The tag type and payload of a value. Strings, whole numbers, floats, lists and dicts are all a scene needs."""
+    if isinstance(value, str):
+        return 8, struct.pack(">H", len(value.encode())) + value.encode()
+    if isinstance(value, int):
+        return 3, struct.pack(">i", value)
+    if isinstance(value, float):
+        return 5, struct.pack(">f", value)
+    if isinstance(value, dict):
+        tags = [(key, *nbt(inner)) for key, inner in value.items()]
+        return 10, b"".join(bytes([kind]) + nbt(key)[1] + payload for key, kind, payload in tags) + b"\0"
+    tags = [nbt(inner) for inner in value]
+    return 9, bytes([tags[0][0] if tags else 0]) + struct.pack(">i", len(tags)) + b"".join(payload for _, payload in tags)
+
+
+def scene_block(id, entity=None, speed=None, **properties):
+    """A block of a Ponder scene, with its block entity and the speed it turns at."""
+    return {"Name": id, "Properties": properties}, {"id": entity} | ({"Speed": float(speed)} if speed else {}) if entity else None
+
+
+def cog(id, axis, speed):
+    return scene_block(id, "create:simple_kinetic", speed, axis=axis, waterlogged="false")
+
+
+def write_scene(name, blocks):
+    """Writes the blocks of a Ponder scene. A plain ID stands for a block without properties."""
+    blocks = {pos: scene_block(value) if isinstance(value, str) else value for pos, value in blocks.items()}
+    palette = []
+    placed = []
+    for pos, (state, entity) in blocks.items():
+        if state not in palette:
+            palette.append(state)
+        placed.append({"pos": list(pos), "state": palette.index(state)} | ({"nbt": entity} if entity else {}))
+    size = [max(pos[axis] for pos in blocks) + 1 for axis in range(3)]
+    path = ASSETS / f"ponder/{name}.nbt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Without a time stamp, the same scene always gives the same file.
+    path.write_bytes(gzip.compress(b"\x0a\0\0" + nbt({"DataVersion": 3955, "size": size, "palette": palette, "blocks": placed, "entities": []})[1],
+                                   mtime=0))
+
+
+def ponder_texts():
+    """Ponder looks its texts up by scene and order, so they are read from the scenes themselves."""
+    source = Path("src/main/java/com/buildwithoutreason/createcookiefactory/client/CookiePonder.java").read_text()
+    texts = {}
+    for scene in source.split("scene.title(")[1:]:
+        id, title = re.match(r'"(\w+)", "([^"]+)"', scene).groups()
+        texts[f"{MOD}.ponder.{id}.header"] = title
+        texts |= {f"{MOD}.ponder.{id}.text_{i}": text for i, text in enumerate(re.findall(r'\.text\("([^"]+)"\)', scene), 1)}
+    return texts
 
 
 def full(id):
@@ -405,12 +460,16 @@ def when(property, model, *more):
 MOB_LAYERS = ["_base", "_spots", "_face"]
 
 
-def pictures(name):
-    """Shows the face of the mob a cookie was shaped on. The first three layers are for mobs without a picture."""
-    mobs = sorted(sum(MOBS.values(), []))
-    for mob in mobs:
-        assert (ASSETS / f"textures/item/{name}/{mob}.png").exists(), f"draw the {mob} in tools/make-art.py"
-    return {"loader": f"{MOD}:mob_cookie", "pictures": f"{MOD}:item/{name}", "mobs": [f"minecraft:{mob}" for mob in mobs]}
+def pictures(name, *coatings):
+    """Shows the face of the mob a cookie was shaped on. The layers are for mobs without a picture. The folder of a picture is its shape."""
+    drawn = sorted((ASSETS / f"textures/item/{name}").glob("*/*.png"))
+    missing = {mob for mobs in MOBS.values() for mob in mobs} ^ {path.stem for path in drawn}
+    assert not missing, f"tools/make-art.py and MOBS differ in {missing}"
+    shapes = {}
+    for path in drawn:
+        shapes.setdefault(path.parent.name, []).append(f"minecraft:{path.stem}")
+    return {"loader": f"{MOD}:mob_cookie", "pictures": f"{MOD}:item/{name}", "coatings": [f"{MOD}:item/{coating}" for coating in coatings],
+            "shapes": shapes}
 
 
 for name in ["cookie_dough", "raw_cookie", "raw_cinder_cookie", "raw_cardboard_cookie", "raw_fortune_cookie", "raw_study_cookie",
@@ -420,18 +479,24 @@ for name in ["cookie_dough", "raw_cookie", "raw_cinder_cookie", "raw_cardboard_c
 flat("raw_mob_cookie", *["raw_mob_cookie" + layer for layer in MOB_LAYERS], **pictures("raw_mob_cookie"))
 SANDWICH = ["cookie_sandwich_bottom", "cookie_sandwich_top", "cookie_sandwich_cream"]
 for name in COOKIES:
-    layers = [name + layer for layer in MOB_LAYERS] if name == "mob_cookie" else SANDWICH if name == "cookie_sandwich" else [name]
-    milk = f"{name}_dunk" if name in ("fortune_cookie", "cookie_sandwich") else "cookie_dunk"
+    mob = name == "mob_cookie"
+    layers = [name + layer for layer in MOB_LAYERS] if mob else SANDWICH if name == "cookie_sandwich" else [name]
+    dip = f"{name}_dip"
+    milk = f"{name}_dunk" if name in ("fortune_cookie", "cookie_sandwich", "mob_cookie") else "cookie_dunk"
+
+    def coated(model, *coatings, **extra):
+        """Mob cookies have a coating for each shape. Mobs without a picture are round."""
+        flat(model, *layers, *[f"{coating}/round" if mob else coating for coating in coatings], **(pictures(name, *coatings) if mob else {}), **extra)
+
     dips, dunks = name != "dipped_cookie", name != "dunked_cookie"
-    extra = pictures(name) if name == "mob_cookie" else {}
-    flat(name, *layers, overrides=(when("dipped", f"{name}_dipped") if dips else []) + (when("dunked", f"{name}_dunked") if dunks else [])
-         + (when("dipped", f"{name}_dipped_dunked", "dunked") if dips and dunks else []), **extra)
+    coated(name, overrides=(when("dipped", f"{name}_dipped") if dips else []) + (when("dunked", f"{name}_dunked") if dunks else [])
+           + (when("dipped", f"{name}_dipped_dunked", "dunked") if dips and dunks else []))
     if dips:
-        flat(f"{name}_dipped", *layers, f"{name}_dip", **extra)
+        coated(f"{name}_dipped", dip)
     if dunks:
-        flat(f"{name}_dunked", *layers, milk, **extra)
+        coated(f"{name}_dunked", milk)
     if dips and dunks:
-        flat(f"{name}_dipped_dunked", *layers, f"{name}_dip", milk, **extra)
+        coated(f"{name}_dipped_dunked", dip, milk)
 flat("open_cookie_sandwich", "open_cookie_sandwich_bottom", "open_cookie_sandwich_cream", overrides=when("full", "open_cookie_sandwich_full"))
 flat("open_cookie_sandwich_full", "open_cookie_sandwich_bottom", "open_cookie_sandwich_top", "open_cookie_sandwich_filling")
 for name in ["cream", "cookie_milk"]:
@@ -739,7 +804,7 @@ TOOLTIPS = {
     "charcoal_cookie": "Cures poison and burns like coal", "mob_cookie": "Shaped on a mob", "haunted_cookie": "Invisible, but not silent",
     "soggy_cookie": "Gone in one gulp", "dipped_cookie": "Twice the treat", "sticky_cookie": "Slide slowly down walls",
     "cinder_cookie": "A short burn, then fireproof", "cardboard_cookie": "Sneak and nobody will notice",
-    "fortune_cookie": "There's a message inside", "study_cookie": "Food for thought", "redstone_cookie": "Makes you a walking signal",
+    "raw_fortune_cookie": "Use it to write the message inside", "fortune_cookie": "There's a message inside", "study_cookie": "Food for thought", "redstone_cookie": "Makes you a walking signal",
     "clockwork_cookie": "Changes with the time of day", "crumb_cookie": "Could taste of anything", "cookie_sandwich": "Two cookies in one",
     "dunked_cookie": "Soft, and eaten in no time", "glass_of_cookie_milk": "Makes helpful effects last longer",
     "bakers_hat": "Villagers greet the baker", "cookie_monocle": "Shows the cookie in everything",
@@ -756,7 +821,7 @@ INFO = {
     "raw_mob_cookie": "Use cookie dough on a mob, by hand or with a Deployer. The mob doesn't mind.\n\nEvery mob works, even bosses. What the cookie does depends on the mob.",
     "cookie_sandwich": "1. Pour cream over a cookie with a Spout.\n2. Put a second cookie on top with a Deployer.\n3. Press it.\n\nAny two cookies work, and you get the effects of both.",
     "dipped_cookie": "Pour chocolate over a cookie with a Spout.\n\nThis works on every cookie. The coat makes it more filling, and its effects last twice as long.",
-    "raw_fortune_cookie": "Name the paper in an Anvil first to put your own message in the cookies.\n\nThis needs a Deployer.",
+    "raw_fortune_cookie": "Press paper into cookie dough with a Deployer, then use the raw cookies to write your message. Without one, the message stays empty.\n\nTo write many at once, name the paper in an Anvil. Its name becomes the message.",
     "raw_giant_cookie": "Place it and bake it with an Encased Fan blowing through fire.",
     "giant_cookie": "Place a Raw Giant Cookie and bake it with an Encased Fan blowing through fire.",
     "charcoal_cookie": "Burn a cookie with an Encased Fan blowing through a lit Blaze Burner or lava.",
@@ -781,15 +846,6 @@ ADVANCEMENTS = {"root": ("Create: Cookie Factory", "Mix some cookie dough"), "mo
                 "giant_cookie": ("Saved You a Slice", "Eat a slice of a Giant Cookie")}
 EFFECTS = {"haunted": "Haunted", "sticky": "Sticky", "climbing": "Climbing", "bouncy": "Bouncy", "unnoticed": "Unnoticed", "charged": "Charged", "radiant": "Radiant",
            "blastproof": "Blastproof", "striding": "Striding", "reaching": "Reaching", "unshakable": "Unshakable"}
-FORTUNES = [
-    "A gear that turns alone turns for nothing.", "Someone is thinking of you. It is a creeper.", "Your next belt will run the wrong way.",
-    "Good things come to those who overstress.", "The missing cogwheel is in your other chest.", "You will soon meet a tall, dark stranger. Don't look up.",
-    "A watched basin never mixes.", "Count your cookies before they are crushed.", "Today is a good day to label your chests.",
-    "The train you wait for has left without you.", "Trust the villager. Check the price.", "Your storage is one item away from full.",
-    "Great wealth lies below. So does lava.", "A small leak will empty a great tank.", "He who digs straight down eats alone.",
-    "The answer is more shafts.", "Your sheep have seen everything.", "Beware of gravel bearing gifts.",
-    "One day you will finish that build.", "Sleep. The phantoms are talking about you.", "The cake was never the point.",
-    "You will find what you seek in the last place you mine.", "Every contraption was once a single block.", "This cookie knows what you did to the last one."]
 
 lang = {"itemGroup.create_cookie_factory": "Create: Cookie Factory", "itemGroup.create_cookie_factory.mobs": "Mob Cookies",
         f"tag.item.{MOD}.cookies": "Any Cookie", f"tag.item.{MOD}.plain_cookies": "Plain Cookies", f"tag.item.{MOD}.flour": "Flour",
@@ -803,11 +859,12 @@ lang |= {f"block.{MOD}.{id}": name for id, name in BLOCK_NAMES.items()}
 lang |= {f"fluid.{MOD}.cream": "Cream", f"fluid.{MOD}.cookie_milk": "Cookie Milk", f"block.{MOD}.cookie_frame.title": "Employee of the Month"}
 lang |= {f"{'block' if id in BLOCK_NAMES else 'item'}.{MOD}.{id}.info": text for id, text in INFO.items()}
 lang |= {f"subtitles.{MOD}.{id}": text for id, (text, _) in SOUNDS.items()}
-lang |= {f"monocle.{MOD}.count": "%s × %s", f"monocle.{MOD}.fortune": "It says: %s", f"monocle.{MOD}.no_fortune": "It hasn't made up its mind yet"}
+lang |= {f"monocle.{MOD}.count": "%s × %s", f"monocle.{MOD}.fortune": 'It says: "%s"'}
 for id, (title, description) in ADVANCEMENTS.items():
     lang |= {f"advancement.{MOD}.{id}": title, f"advancement.{MOD}.{id}.description": description}
 lang |= {f"effect.{MOD}.{id}": name for id, name in EFFECTS.items()}
-lang |= {f"fortune.{MOD}": "Your fortune: %s"} | {f"fortune.{MOD}.{i}": text for i, text in enumerate(FORTUNES, 1)}
+lang |= {f"fortune.{MOD}": 'Your fortune: "%s"', f"screen.{MOD}.fortune": "Write the message for these cookies"}
+lang |= ponder_texts()
 SETTINGS = {
     "effectDuration": ("Effect duration", "How long cookie effects last. 2 is twice as long, and 0 turns them off."),
     "studyExperience": ("Study Cookie experience", "How much experience a Study Cookie gives."),
@@ -824,4 +881,15 @@ for kind, title in {"server": "Gameplay", "client": "Display"}.items():
 for key, (name, text) in SETTINGS.items():
     lang |= {f"{MOD}.configuration.{key}": name, f"{MOD}.configuration.{key}.tooltip": text}
 write(ASSETS / "lang/en_us.json", lang)
-assert len(FORTUNES) == 24, "CookieEffect.FORTUNES"
+
+FLOOR = {(x, 0, z): "minecraft:snow_block" if (x + z) % 2 else "minecraft:white_concrete" for x in range(5) for z in range(5)}
+SMALL_COG, LARGE_COG = "create:cogwheel", "create:large_cogwheel"
+write_scene("fortune_cookie/writing", FLOOR | {
+    (2, 1, 2): scene_block("create:depot", "create:depot"),
+    (2, 3, 2): scene_block("create:deployer", "create:deployer", -32, facing="down", axis_along_first="false"),
+    (2, 3, 3): cog(SMALL_COG, "z", -32), (2, 2, 3): cog(SMALL_COG, "z", 32), (2, 1, 3): cog(SMALL_COG, "z", -32),
+    (2, 1, 4): cog("create:shaft", "z", -32), (2, 1, 5): cog(SMALL_COG, "z", -32), (3, 0, 5): cog(LARGE_COG, "z", 16)})
+write_scene("fortune_cookie/baking", FLOOR | {
+    (2, 0, 2): "minecraft:netherrack", (1, 1, 2): scene_block("create:depot", "create:depot"), (2, 1, 2): "minecraft:fire",
+    (3, 1, 2): scene_block("create:encased_fan", "create:encased_fan", -64, facing="west"),
+    (4, 1, 2): cog("create:shaft", "x", -64), (5, 1, 2): cog(SMALL_COG, "x", -64), (5, 0, 3): cog(LARGE_COG, "x", 32)})

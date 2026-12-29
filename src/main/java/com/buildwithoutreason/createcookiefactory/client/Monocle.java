@@ -112,9 +112,8 @@ final class Monocle {
             lines.addAll(secrets(inner));
         }
         if (cookie.is(CookieItems.FORTUNE_COOKIE) || cookie.is(CookieItems.RAW_FORTUNE_COOKIE)) {
-            Component message = cookie.get(CookieComponents.FORTUNE);
-            lines.add((message != null ? Component.translatable("monocle.create_cookie_factory.fortune", message)
-                    : Component.translatable("monocle.create_cookie_factory.no_fortune")).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+            lines.add(Component.translatable("monocle.create_cookie_factory.fortune",
+                    cookie.getOrDefault(CookieComponents.FORTUNE, Component.empty())).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         }
         return lines;
     }
