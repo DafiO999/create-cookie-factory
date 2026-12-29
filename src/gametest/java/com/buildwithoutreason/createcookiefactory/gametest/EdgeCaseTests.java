@@ -16,7 +16,9 @@ import com.buildwithoutreason.createcookiefactory.item.CookieItem;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
 import com.buildwithoutreason.createcookiefactory.item.CookieMilkItem;
 import com.buildwithoutreason.createcookiefactory.item.MobPower;
+import com.buildwithoutreason.createcookiefactory.item.RawFortuneCookieItem;
 import com.buildwithoutreason.createcookiefactory.item.Resource;
+import com.mojang.authlib.GameProfile;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.equipment.potatoCannon.PotatoProjectileEntityHitAction;
 import com.simibubi.create.content.logistics.funnel.FunnelBlock;
@@ -24,6 +26,7 @@ import com.simibubi.create.content.logistics.funnel.FunnelBlockEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +36,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -516,6 +520,48 @@ public final class EdgeCaseTests {
         NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         helper.assertBlockPresent(Blocks.WATER, feet);
         helper.assertBlockPresent(Blocks.LEVER, feet.above());
+        helper.succeed();
+    }
+
+    /** What the player reads after eating the cookie. */
+    private static Component read(GameTestHelper helper, ItemStack cookie) {
+        List<Component> messages = new ArrayList<>();
+        Player reader = new Player(helper.getLevel(), BlockPos.ZERO, 0, new GameProfile(UUID.randomUUID(), "reader")) {
+            @Override
+            public void sendSystemMessage(Component message) {
+                messages.add(message);
+            }
+
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+        };
+        cookie.copy().finishUsingItem(helper.getLevel(), reader);
+        helper.assertValueEqual(messages.size(), 1, "messages in a fortune cookie");
+        helper.assertTrue(messages.getFirst().getContents() instanceof TranslatableContents text
+                && text.getKey().equals("fortune.create_cookie_factory"), "unexpected message " + messages);
+        return (Component) ((TranslatableContents) messages.getFirst().getContents()).getArgs()[0];
+    }
+
+    @GameTest(template = "empty")
+    public static void fortunesSayOnlyWhatWasWritten(GameTestHelper helper) {
+        helper.assertValueEqual(read(helper, new ItemStack(CookieItems.FORTUNE_COOKIE.get())).getString(), "", "a cookie nobody wrote in");
+        ItemStack raw = new ItemStack(CookieItems.RAW_FORTUNE_COOKIE.get(), 4);
+        RawFortuneCookieItem.write(raw, "  Hi, \u00a7cyou!\n ");
+        helper.assertValueEqual(raw.get(CookieComponents.FORTUNE), Component.literal("Hi, cyou!"), "the message without control characters");
+        ItemStack baked = raw.transmuteCopy(CookieItems.FORTUNE_COOKIE);
+        helper.assertValueEqual(read(helper, baked).getString(), "Hi, cyou!", "the message of a baked cookie");
+        RawFortuneCookieItem.write(baked, "Changed");
+        helper.assertValueEqual(read(helper, baked).getString(), "Hi, cyou!", "baking seals the message");
+        RawFortuneCookieItem.write(raw, "   ");
+        helper.assertTrue(ItemStack.isSameItemSameComponents(raw, new ItemStack(CookieItems.RAW_FORTUNE_COOKIE.get())),
+                "a blank message leaves the cookies as they were made");
         helper.succeed();
     }
 

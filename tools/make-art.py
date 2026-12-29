@@ -8,6 +8,7 @@ T, R and B are its outline at the top, the right and the bottom. Metals, gems an
 import json
 import math
 import random
+import shutil
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -464,170 +465,411 @@ def milk(*layers: Image.Image) -> Image.Image:
     return out
 
 
-SPOTS = """
-......3443......
-....3...333.....
-..333....3..34..
-..3333......333.
-...33........3..
-................
-.............33.
-..3.........332.
-..333.......32..
-...322....32....
-....2.....222...
-"""
-FACE = """
-....wk....wk....
-....kk....kk....
-....kk....kk....
-..pp........pp..
-......k..k......
-.......kk.......
-"""
-FACE_COLORS = {"w": "#ffffff", "k": "#20110c", "p": (255, 105, 110, 105)}
+# Mob cookies: crimped biscuits with the mob's face pressed in and filled with jam and icing.
 
+# One shape for each group of mobs, and the row where its faces start.
+SHAPES = {
+    # Farm animals and mounts
+    "round": (3, """
+....##.##.##....
+..############..
+.##############.
+.##############.
+################
+################
+.##############.
+################
+################
+.##############.
+################
+################
+.##############.
+.##############.
+..############..
+....##.##.##....
+"""),
+    # Pets and wild animals
+    "heart": (3, """
+..####....####..
+.######..######.
+################
+################
+################
+################
+################
+################
+################
+################
+.##############.
+.##############.
+..############..
+...##########...
+.....######.....
+.......##.......
+"""),
+    # Water creatures
+    "shell": (2, """
+....##.##.##....
+.##.########.##.
+################
+################
+################
+################
+################
+################
+################
+.##############.
+.##############.
+..############..
+..############..
+...##########...
+....########....
+....########....
+"""),
+    # Undead
+    "tombstone": (3, """
+....########....
+..############..
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+################
+################
+"""),
+    # Monsters of caves and nights
+    "square": (3, """
+.##.##.##.##.##.
+################
+################
+.##############.
+################
+################
+.##############.
+################
+################
+.##############.
+################
+################
+.##############.
+################
+################
+.##.##.##.##.##.
+"""),
+    # The Nether
+    "sunburst": (3, """
+.......##.......
+.##...####...##.
+.##############.
+..############..
+..############..
+.##############.
+.##############.
+################
+################
+.##############.
+.##############.
+..############..
+..############..
+.##############.
+.##...####...##.
+.......##.......
+"""),
+    # The End
+    "hexagon": (3, """
+.......##.......
+.....######.....
+...##########...
+.##############.
+################
+################
+################
+################
+################
+################
+################
+################
+.##############.
+...##########...
+.....######.....
+.......##.......
+"""),
+    # Villages
+    "house": (5, """
+.......##..##...
+......####.##...
+.....########...
+....#########...
+...##########...
+..############..
+.##############.
+################
+################
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+"""),
+    # Raiders and witches
+    "shield": (2, """
+.###..####..###.
+################
+################
+################
+################
+################
+################
+################
+################
+.##############.
+.##############.
+..############..
+...##########...
+....########....
+.....######.....
+.......##.......
+"""),
+    # Bosses
+    "crown": (4, """
+.##....##....##.
+.###..####..###.
+.####.####.####.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+.##############.
+################
+################
+.##############.
+"""),
+}
+# Outline at the top, the right and the bottom, then the rim in light and shadow, the middle, its edge, and the lit edge below the jam.
+BISCUIT = dict(zip("TRBhlcgj", "#c98a48 #965a2c #5a3220 #f8d293 #e6ad66 #efba74 #cf9049 #ffdda6".split()))
+COCOA = dict(zip("TRBhlcgj", "#7a4a32 #4d2b1f #2c1510 #9a6243 #7d4c34 #6b3d2a #4f2a1d #8a553b".split()))
+RAW_BISCUIT = dict(zip("TRBhlcgj", "#c7a671 #a5824f #7a5c37 #fbeec9 #ebd6a5 #f1dfb2 #d3b981 #fff7dc".split()))
+RAW_COCOA = dict(zip("TRBhlcgj", "#9c745a #7a563f #563a2a #c29c7f #a98166 #98715a #7b5743 #b98f73".split()))
 
-def face() -> Image.Image:
-    """The face for mobs from other mods. Its faint glow keeps it readable on black ones."""
-    image, lines = paint(FACE, FACE_COLORS, 6), rows(FACE)
-    for y, line in enumerate(lines):
-        for x, key in enumerate(line):
-            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-                spot = (x + dx, y + 6 + dy)
-                if key in "wk" and image.getpixel(spot)[3] == 0:
-                    image.putpixel(spot, (255, 236, 210, 62))
-    return image
-
-
-# The faces of the vanilla mobs: the main color, more colors, and nine rows of the cookie's surface from the top. A row of
-# six is the left half of a symmetric one. Dots are bare dough.
-SHARED = colors("w#ffffff k#1a1412")
+# The vanilla mobs by shape. An asterisk stands for cocoa dough. Then come the colors and ten rows of the face, from the top.
+# A row of five is the left half of a symmetric one. Dots are bare biscuit.
+SHARED = colors("w#fffaf0 k#2a110b")
 MOBS = {
-    "allay": ("#55dff8", "l#a9f6ff d#2fb5dd", "llllll|.lllll|......|...ww.|...ww.|...ww.|......|......|..dddd"),
-    "armadillo": ("#b56a63", "d#8a4a48 l#d99a90", "......|d.....|dd....|...k..|...k..|...lll|....ll|....lk|....ll"),
-    "axolotl": ("#f9bfe0", "g#d8487f e#35106b m#cf6aa5 p#ec97c7", "......|g.....|......|g.....|.ee...|g....m|......|.p....|...ppp"),
-    "bat": ("#4a3b33", "d#2d231e p#8a5f86", ".pp...|.pp...|.pd...|......|..kk..|....pp|.....k|...w..|...d.."),
-    "bee": ("#f3c23f", "d#c07a26 e#2a2531 c#7fd8e0", "...e..|...e..|......|.d....|..ec..|..ee..|..ee..|..ee..|..dddd"),
-    "blaze": ("#f2b230", "l#ffe56b d#c56a12 e#4a1f08", "llllll|.lllll|..l..l|......|..dee.|..dew.|......|..dddd|...ddd"),
-    "bogged": ("#cfb074", "g#4d6b1d h#6d8f2c e#4a3d22 r#d8432f b#b98f6a",
-               "ggrrgghggbgg|ghgrrgggbbbg|gg.gg..gh.gg|h..g....g..g|...ee..ee...|.....ee.....|.g..........|g..eeeeee..g|....g..g...."),
-    "breeze": ("#8f87c9", "l#c3bde8 d#46457e y#f4e36b", "......|.lllll|..l...|dddddd|dwwwdd|ddwydd|dddddd|.l....|..l..."),
-    "camel": ("#e2a24a", "d#b5742c l#f3c77c", "......|dd....|.d....|......|..ddk.|......|...lll|...ldl|...lll"),
-    "cat": ("#2f2c37", "e#57525f g#b9dc3c p#f0a0a6 s#f4f1ef", "......|ee....|.e....|......|..gk..|......|...sss|...ssp|....ss"),
-    "cave_spider": ("#1f5a66", "d#123c46 r#f02020 q#7a0d0d b#a9bdb4", "......|..q...|....q.|.q.rr.|...rr.|......|..d.d.|...b..|...b.."),
-    "chicken": ("#f7f7f5", "y#efb13c d#c07f22 r#e2302a", "......|......|......|...k..|...kyy|...yyy|...ddd|....rr|....rr"),
-    "cod": ("#c9a67c", "l#ecdab8 d#94704b o#6d4c30", "dddddd|dddddd|.d..d.|.kw...|.kk...|....oo|llllll|llllll|llllll"),
-    "cow": ("#4f382a", "s#ece7e2 g#c4bbac p#e6d0c6 d#6a5348", "....ss|g...ss|.g..ss|..kw..|......|...ppp|...pdp|...ppp|....dd"),
-    "creeper": ("#52b53c", "l#8fe07a d#2f7d28 e#0c160c", "l..d..|.l.d.l|d..ee.|..lee.|l..d.e|d..lee|.l.dee|l..le.|..d..."),
-    "dolphin": ("#8a9bb0", "l#d6dfe7 d#61738b", "......|.d....|......|.kw...|.kk...|...ddd|..llll|..lldd|..llll"),
-    "donkey": ("#7d6a5c", "d#54453b m#ddd4ca", ".dd...|.dd...|......|..kw..|......|...mmm|...mdm|...mmm|...ddd"),
-    "drowned": ("#36748a", "d#285750 e#a4fbe6 t#46cfd6", "dddddd|dddddd|dddddd|dd..dd|d..eet|d...tt|d...ee|dd.eee|..dttt"),
-    "elder_guardian": ("#cdc8b4", "d#8f8a78 o#8e86c4 p#e0857a e#f6e3d8", "...o..|.o....|...ddd|..deee|..deep|..deep|...ddd|.o....|...o.."),
-    "ender_dragon": ("#221f26", "l#4a4450 p#d63bff q#f8b8ff", "...l..|.l....|..l..l|..pp..|...pq.|......|......|..pqqq|......"),
-    "enderman": ("#1b1820", "l#322b3b p#d03bff q#f8b8ff", "......|.l....|...l..|......|..qpq.|......|.l....|......|...l.."),
-    "endermite": ("#574070", "l#7b5c9a d#35244a p#d77bf0", "......|.d..d.|...l..|.l....|..pk..|..kk..|.d..d.|....ll|......"),
-    "evoker": ("#949c9c", "b#2f3333 g#2e8a42 n#737c7c d#7d8585 y#e8c04a", "......|......|......|..bbb.|...wgn|..d..n|..dd.n|..ddnn|..yydn"),
-    "fox": ("#ec7d20", "c#f9f1ea d#b9531a", "......|.d....|.dd...|......|..kw..|..kw..|cccccc|ccccck|cccccc"),
-    "frog": ("#d0703e", "l#efc084 e#e79560 y#e3d24f d#9c4522", "......|.eee..|.kky..|.eee..|......|......|dddddd|.lllll|..llll"),
-    "ghast": ("#f3efef", "g#7f7b7c t#cfc3c9", "......|...t..|......|..ggg.|...t..|...t..|......|....gg|......"),
-    "giant": ("#5a8f45", "l#7fae62 d#3f6d31", "dddddd|ddd..l|dd.lll|d..lll|d..kkl|d....d|dd....|dd.ddd|..d..."),
-    "glow_squid": ("#2fa39c", "d#14676a c#b0ffd8", "dddddddddddd|dd.......cdd|d...c......d|d.ck....kc.d|d.cc....cc.d|d...........|d..c....c..d|dd......c.dd|..dddddddd.."),
-    "goat": ("#efece6", "h#9c9082 e#c4b7a5 n#6b5d50 y#d8b24a d#d3c8b8", "...hh.|...hh.|ee.h..|......|..yk..|......|....dd|....nd|....ww"),
-    "guardian": ("#5f8f84", "d#3d6a60 o#f28030 p#d0455a e#f6e3d8", "...o..|.o....|...ddd|..deee|..deep|..deep|...ddd|.o....|...o.."),
-    "hoglin": ("#e09468", "d#b5683f t#f7f0df n#7a3a2a e#c97850 m#43434c", "....mm|....mm|ee...m|..wk..|......|...ddd|.t.dnd|.t.ddd|..t..."),
-    "horse": ("#a5622f", "d#3a2416 m#7a4422 s#fbf6ef", "....dd|d...dd|.....s|..kw.s|..kk.s|.....s|...mmm|...mkm|...mmm"),
-    "husk": ("#7a6c56", "l#d2b572 d#554936", "llllll|lll...|ld....|d.....|d..kk.|d....d|dd....|dd.ddd|..d..."),
-    "illusioner": ("#949c9c", "b#2f3333 g#2e8a42 n#737c7c d#7d8585 h#2467b4 o#7fb8f0", "hhhhoh|hohhhh|hhhhhh|h.bbb.|h..wgn|h.d..n|h.dd.n|hhddnn|..hhdn"),
-    "iron_golem": ("#dccfbe", "b#8a6b55 r#c0213c e#4a2a24 n#bda58d v#6f9440", "...v..|..v...|......|..bbbb|..er..|.....n|.....n|.v...n|..v..."),
-    "llama": ("#ead7b4", "d#bf9f77 l#fbf3de n#6d533d", ".dd...|.dd...|......|..kw..|......|...lll|...lnl|...lll|...lnn"),
-    "magma_cube": ("#4a0f0a", "o#ff5a12 y#ffd83d r#8a2410", "r..r..|..r..r|......|..ooo.|..yyy.|......|r..r..|..rr..|...oyy"),
-    "mooshroom": ("#c01d20", "s#e3dedb g#c4bbac p#e6d0c6 d#7a2a2a", "...sss|g.s.ss|.g..s.|..kw..|......|...ppp|...pdp|...ppp|....dd"),
-    "mule": ("#6a3420", "d#3c1a10 m#ad8262", ".dd...|.dd...|......|..kw..|......|...mmm|...mdm|...mmm|...ddd"),
-    "ocelot": ("#f0c55c", "d#b5793a g#3f8f45 l#fdeaa8 p#d98a7a", "......|dd.d..|.d..d.|......|..wg..|.d....|...lll|...llp|....ll"),
-    "panda": ("#f7f5f0", "e#1f1d24 g#c9c4c0", "ee....|ee....|e..ee.|..eee.|..ewe.|..ee..|......|....gk|....gg"),
-    "parrot": ("#e02222", "b#2e2b2b q#8f1010", "...q..|......|..www.|..wkw.|..www.|....bb|....bb|.....b|......"),
-    "phantom": ("#4c64a0", "l#8d9cc4 g#c4ff7a d#2b3766", "......|.l....|...l..|..gg..|..gg..|......|.d...d|...ddd|...ldl"),
-    "pig": ("#f0a09c", "s#de777c n#86343c e#d9807f", "......|.e....|.ee...|......|..kw..|....ss|....ns|....ss|......"),
-    "piglin": ("#eba071", "l#f8cb9c d#9a4324 s#f6bd98 n#8a3a26 t#f7f0df", "..llll|.lllll|.l....|...wk.|....ss|d..dsn|d.ddss|.dtdss|..tddd"),
-    "piglin_brute": ("#eba071", "l#f8cb9c d#9a4324 s#f6bd98 n#8a3a26 t#f7f0df r#a82c2c y#ffc93a",
-                     "...lllllrl..|.lllllllrll.|.l.....r..l.|...wk..kw...|....ssss..r.|d..dsnnsd..d|dyddssssddyd|.dtdssssdtd.|..tddddddt.."),
-    "pillager": ("#949c9c", "b#2f3333 g#2e8a42 n#737c7c d#7d8585 r#7a2f38", "......|......|......|..bbb.|...wgn|..d..n|..dd.n|..ddnn|..rrrn"),
-    "polar_bear": ("#fbfaf6", "d#d6d1c6 e#c9c2b5", "ee....|ee....|......|......|...k..|......|...ddd|...dkk|....kk"),
-    "pufferfish": ("#f2b233", "l#fdeac0 d#c07c1e b#4aa0e6", "d..d..|......|d..d..|..bk..|..kk..|....dd|llllll|llllll|llllll"),
-    "rabbit": ("#b08a63", "l#e6d0b0 p#eea2a2 d#86663f", "...dp.|...dp.|...dp.|......|..kw..|..kk..|....ll|....lp|....ll"),
-    "ravager": ("#6a5f59", "d#463d39 e#1d1917 g#36b04c n#3a302b t#aeb9ac", ".tt...|.t.dd.|..d..d|......|.eeeee|..ewg.|..d.nn|.ddnnn|..dnnn"),
-    "salmon": ("#578f76", "r#c9403c q#a22c2c d#2f5a48 j#ecc4bf", "rrrqrr|rrqrrr|.r..r.|.kw...|.kk...|....dd|jjjjjj|jjjjjj|jjjjjj"),
-    "sheep": ("#f6f3ef", "f#d0a78d d#b88a70 p#f59da2", "......|......|...fff|..ffff|..kwff|..ffff|...fdp|....pp|......"),
-    "shulker": ("#e6f0b4", "p#9a659b q#744a77 d#bdbd80", "ppqppp|pqpppq|ppqqqq|p..ddd|p..wk.|p.....|ppqqqq|pppqpp|ppppqp"),
-    "silverfish": ("#959a9e", "d#666b70 l#c3c8bf", "..l..l|.l..l.|...l..|......|..kk..|..kk..|.d....|..d.dd|...d.."),
-    "skeleton": ("#c9c9c9", "l#ececec d#4c4c4c m#9b9b9b", ".lllll|.l.lll|..l...|......|...dd.|.m...m|......|...ddd|..m..."),
-    "skeleton_horse": ("#d6d4d0", "d#9a9793 e#2a2826", ".dd...|.dd...|......|..eee.|...ee.|......|...ddd|...ded|...www"),
-    "slime": ("#73c35f", "l#a8ec92 d#3a7a2f", "............|.ll.........|.l..........|..ddd..ddd..|..ddd..ddd..|............|......dd....|......dd....|............"),
-    "sniffer": ("#b5322c", "g#2f7f55 h#48a472 y#f7da55 d#b98d22", "ghgggh|gghggg|.g..g.|..kw..|......|yyyyyy|yydyyy|yyyyyy|yyyyyy"),
-    "snow_golem": ("#fbfdfd", "e#2b2b2e l#dfeaf0", "......|......|...ee.|...ee.|......|..e...|...e..|....ee|..llll"),
-    "spider": ("#54483f", "d#372d27 r#f02020 q#7a0d0d b#c4b5a0", "......|..q...|....q.|.q.rr.|...rr.|......|..d.d.|...b..|...b.."),
-    "squid": ("#4f6a85", "d#223d58 l#7f9cb6", "dddddd|dd....|d.....|d.kw..|d.kk..|d...ll|d...ll|dd....|..dddd"),
-    "stray": ("#a9bcc0", "l#d3e1e2 h#5d7377 d#5b7478", "hhhhhh|hhllll|hl....|h.....|h..ww.|h....d|h.....|hh.ddd|..h..."),
-    "strider": ("#b23f41", "d#6d1e22 l#d25a58 h#e9dcd2", ".h..h.|.l.h..|......|......|.kw...|......|......|.ddddd|..d..."),
-    "tadpole": ("#7a5033", "d#4a2f1a l#9a6c49", "......|..l...|......|..kk..|..kw..|......|....dd|......|......"),
-    "trader_llama": ("#ead7b4", "l#fbf3de n#6d533d b#3c62b0 y#f2b935 r#b32626", "bbbbbb|ybybyb|......|..kw..|......|...lll|...lnl|...lll|bybryb"),
-    "tropical_fish": ("#f58a1f", "d#b85310 s#fdf6ee", "....ss|....ss|....ss|.kw.ss|.kk.ss|....ss|....ss|...dss|....ss"),
-    "turtle": ("#5db350", "d#2f7a35 l#e2d996", "......|.d..d.|...d..|..kw..|..kk..|......|..llll|..lldd|..llll"),
-    "vex": ("#a3b9d6", "d#62789a", "......|......|..dddd|.dd..d|...ddd|..www.|...ww.|......|....dd"),
-    "villager": ("#c68a6b", "l#dca888 b#3a2314 g#1f9a2c n#a5644a", "llllll|.lllll|......|..bbbb|..wwg.|.....n|.....n|....nn|......"),
-    "vindicator": ("#949c9c", "b#2f3333 g#3a78a8 n#737c7c d#7d8585 r#4a4038", "......|......|..b...|...bb.|...wgn|..d..n|..dd.n|..ddnn|..rrdn"),
-    "wandering_trader": ("#c68a6b", "h#4468b0 y#f0b93a r#a82722 b#3a2314 g#1f9a2c n#a5644a", "hhhhhh|hhyyyy|hyrrrr|hy.bbb|hy.wg.|hy...n|hyr..n|hyrrnn|..yyrr"),
-    "warden": ("#12323d", "c#36e6f0 t#1f6a78 e#04080c", "c.....|cc..tt|.ct...|......|...ttt|..teee|..ee.t|..t.tt|......"),
-    "witch": ("#c9a591", "h#33283f b#33231c p#7a48a0 n#b0775e o#4a3630 e#45e566 d#7d4f3d", "hhhhhe|hhhhhh|oo....|o.bbbb|o..wp.|o....n|o....n|o..dnn|..o..."),
-    "wither": ("#3a3a3a", "l#5c5c5c e#0c0c0c g#e2e2e2", "......|.l..l.|....l.|..eee.|..ggg.|.....l|..l...|...ggg|......"),
-    "wither_skeleton": ("#353535", "l#525252 e#050505", "l..l..|.l..l.|..l...|....l.|...ee.|.l...l|......|...eee|..l..."),
-    "wolf": ("#dcd8d5", "e#a79c96 d#b7a292 m#f4efea n#2a2320", "......|ee....|.e....|......|..wk..|..dddd|..dmmm|...mnn|....mm"),
-    "zoglin": ("#e88583", "s#cfcacb e#4a4446 g#5b7330 t#f7f0df d#c96a68 n#7d3035 m#4a5f2a",
-               "ssssgmmm....|sssssgg.....|.sssssg.....|ssseesg.wk..|ssseesg.....|sssddddd....|.tsdnddnd.t.|.tsdddddd.t.|..ssgg......"),
-    "zombie": ("#5a8f45", "l#7fae62 d#3f6d31", "dddddd|ddd..l|dd.lll|d..lll|d..kkl|d....d|dd....|dd.ddd|..d..."),
-    "zombie_horse": ("#4a7a46", "d#2f5230", ".dd...|.dd...|......|..kk..|..kk..|......|...ddd|...dkd|...ddd"),
-    "zombie_villager": ("#4f7034", "l#86b148 b#34200f r#d2303a n#64883c d#2b3b1a", "llllll|llllll|.lllll|..bbbb|..wrr.|.....n|.....n|...dnn|......"),
-    "zombified_piglin": ("#e68a86", "s#c9c4c6 e#4a4446 g#5b7330 n#a33c3e",
-                         "ssssssggg...|sssssgg.....|ssssssg.....|sseessgg.w..|sseessg..k..|ssssegg.nn..|sssseggnnn..|ssssggg..g..|..sssgg....."),
+    "round": {
+        "camel": "*c#e0a552 d#b0702e l#f7d08c n#6e4320|c...d|.ccdd|.dddd|.cccc|.wkcl|.wkcl|.clll|.lnll|.dddd|..ccc",
+        "chicken": "o#ffae22 r#df2f2f||.kk..|.kk..|..ooo|.oooo|..ooo|...rr|..rrr|...rr|",
+        "cow": "*w#fff3dc p#f2a79c||ww.ww|w..ww|...ww|.kk.w|.kk.w|..ppp|.pppp|.pkpp|..ppp",
+        "donkey": "g#9c8874 d#65554a c#f4ebdd n#4c413b|dg...|.dg..|.dgdd|.gggd|.gggg|.wkgg|.wkgg|.cccc|.nknn|..nnn",
+        "goat": "h#8a8071 s#ddd2c1 n#5a534e b#a39b90 y#e9b23c|.hh..|.hh..|.wwww|swwww|sykww|.ykww|.swww|.swnn|..snk|..bbb",
+        "horse": "b#a8682f d#5e3216 m#43230f l#c58a4c c#f7ead6|.d..m|.bd.m|.bbmm|.bbbc|.lbbc|.kkbc|.kkbc|.bbbc|.dkdd|..ddd",
+        "llama": "*c#f0dcaa l#fff2cf d#ab8757 n#775a38|.cd..|.cc..|.cccc|.lcll|.ddcc|.kwcc|.kwdl|.clll|.cnnn|.cccc",
+        "mooshroom": "r#b8161c l#dd3432 g#f3e6dc n#ab8480 m#f7efe8|..lmr|.lrrr|rrrgg|lrrrg|kkrrg|kkrrr|rrrrr|rgggg|rgknn|.gnnn",
+        "mule": "g#8c4d29 d#542a14 c#e6c092 n#43251a|dg...|.dg..|.dgdd|.gggd|.gggg|.wkgg|.wkgg|.cccc|.nknn|..nnn",
+        "pig": "p#f3a09e d#d9777a l#ffc3bd n#97383f|.pppp|plppp|pplpp|ppppp|kwppp|kwppp|pplll|ppnll|dpddd|.dppp",
+        "sheep": "f#cda68b d#a67a61 p#f2a3a3 s#ddd5ca|.wwsw|wswww|wwwws|swfff|wkwff|wkwff|sffff|wwdpp|.wdpp|.swdd",
+        "trader_llama": "*c#f0dcaa l#fff2cf d#ab8757 n#775a38 b#3f66b5 y#f2b935 r#c0281f|.cd..|.cc..|bcccc|bclll|bddcc|bkwcc|bkwdl|bclll|bcnnn|yrbyr",
+    },
+    "heart": {
+        "allay": "c#5fd6ee d#2c9fc4 l#b4f5fc m#46bedd|.llcc|llccm|lccmc|ccccc|cwwcc|cwwcm|cwwcc|dcccc|.dmcc|..ddd",
+        "armadillo": "a#ab625a d#783b39 l#e29b8c p#f7c0ae n#54262a|aadaa|dadad|daaaa|ddlll|akwll|akwlp|.dllp|..lpp|..lpp|...nn",
+        "bat": "b#54403a d#35261f e#7a5473 p#a06f98|be...|bee..|bbebb|bdbbb|bwkbp|bwkpp|bbbpp|.dkkk|.dwkk|..ddd",
+        "bee": "*y#f7c440 l#ffe486 o#c07a20 e#251b2b c#86e0ee|.o...|..o..|oyyll|yyyyl|ecyyy|eeyyy|eeyyy|ooyyy|oyyyy|.oooo",
+        "cat": "b#373145 d#1e1928 g#a6d23a p#ec959c s#d3cccf|b....|bb...|bbbdb|dbbbd|bwgkb|bwgkb|bbbpp|bbwww|.bwws|..www",
+        "fox": "o#ee7a22 d#b54c0d l#ff9f4d|wd...|owo..|ooloo|olooo|doooo|kwooo|kwdol|wwwkk|wwwkk|.wwww",
+        "frog": "o#d4703c d#8f3a18 y#f5dda6 l#ee9c66 s#d9b57a|.llo.|.ykk.|.okk.|ollll|ooloo|ddddd|yyyyy|yyyys|.ysyy|..yyy",
+        "ocelot": "*y#eabb55 d#a5692f l#fdebb8 g#2f913f n#6b3719|d....|yd...|dyydy|yddyy|wgkyy|wgkyy|lllnn|yllln|.dlll|..yll",
+        "panda": "g#cdc7c0|kk...|kkwww|wwwww|wwwww|wkkkw|kkwkw|kkkww|gwwwk|.gwwk|..ggw",
+        "parrot": "r#e0211f d#a01216 l#ff6a57 c#f7d8c0 b#2b2527 y#ffc62e u#2f6fd0|..lrr|.lrrr|.lrrr|rrrrr|rwkbb|rwwbb|rccbb|drccb|udrrr|.yudr",
+        "polar_bear": "s#ddd6c6 d#a99b87 n#24211e|wd...|wwwww|swwww|wddww|wwkww|swkww|swsss|swsnn|.wdnn|..sdd",
+        "rabbit": "b#91623a d#5d3a1e l#cfa474 p#f4b3bb|..bd.|..bl.|..bl.|.bbbb|.bbbb|.kwbb|.kwbp|.dlll|..lld|...ww",
+        "sniffer": "g#1f7d57 h#41b382 d#13563b r#95261f y#eab92e l#fbdc70 o#a3650f n#583507|hgdgh|gdghg|dghgd|gdlll|glnyl|rynyy|ryyyy|roooo|.yoyy|..yyy",
+        "wolf": "g#ddd7d3 d#a79d97 b#a07a58 n#2a2323 m#51484a|gd...|gg...|ggggg|dgggg|wkbgg|wkbgg|dbwwn|.bwnn|.dmmm|..www",
+    },
+    "shell": {
+        "axolotl": "p#f7b3d9 l#ffd6ec g#cc2f7e h#f06fae m#b0528e e#35105f|g.g..|.hlll|hlppp|.pppp|hewpp|gewmm|.pppp|hpppp|g.hpp|.g...",
+        "cod": "b#8f6844 d#65432a l#fff0d2 t#b08a62 f#4d2f16||....ff...f|..bdbdb.ff|.tbdbdbdf.|twkdbdbdf.|tttbbbbbf.|.llllllff.|..lllll.ff|...f.....f|",
+        "dolphin": "b#a0b4ca d#6b83a2 l#e6eef5 f#54698a|....ff....|....fff...|..bbbbbb..|.bbbbbbbbf|bbkwbdddbf|bbbbdddbff|lllllldd.f|..llffll..|.....ff...|",
+        "glow_squid": "*t#2fa8a0 d#1a7376 l#72e6d0 c#dcfff2|.tttt|dtltt|dlttt|dtttt|dkktt|dcctt|dcctt|dtttl|t.t.t|d.d.d",
+        "guardian": "g#6fa394 d#416f60 h#9accba o#ee7a2a r#b4161c|o.hho|.hggg|hggdg|gdddd|ogwwr|ogwwr|gdddg|gggdg|.gdgg|o.ddo",
+        "pufferfish": "*y#f7b733 d#b96f17 l#fff0cf s#ecd29a b#79c4e2|d.d.d|.yyyy|dydyy|yyyyy|ykwyy|bkwyy|byydd|dllll|.slls|d.dss",
+        "salmon": "r#cc3a33 d#93211d g#4a9a78 h#2c6a52 l#f5bcab f#7a2a20 o#a87c35||....oo...f|..ghrdr.ff|.gghdrdrf.|gwkgrdrdf.|ggghdrdrf.|.gglllllf.|..glll..ff|...o.....f|",
+        "squid": "b#547895 l#7698b3 d#2a4257|.dddd|dlbbb|dlbbb|dbbbb|dkwbb|dkwbb|dbbbb|dbbll|b.b.b|d.d.d",
+        "tadpole": "b#74503a d#472a1b l#9a6f50||..ddd|.dbbb|dbbll|dkwbb|dkwbb|bbbbb|.bbdd|..lll|....d",
+        "tropical_fish": "o#f88a26 d#c4560f||....oo...o|..owwoo.oo|.oowwoowo.|owkwwoowo.|ooowwdowd.|.dowwdowd.|..dwwdd.dd|....dd...d|",
+        "turtle": "s#2f7f3c h#55ab50 d#1d5429 g#58c24a l#9be87c y#e8dcaa|.dsss|dshsd|shssh|sdlll|dgggg|dkwgg|dkwgg|ygggg|.yggg|..yyy",
+    },
+    "tombstone": {
+        "bogged": "s#ddd6b8 m#6d813b d#475821 n#96a566 e#f0f8c0 r#d2322c b#a5785a|.bb...rrr.|mbsssnmrmm|ssssnmmdmd|ssnsmmdddm|skkssmdkkd|seessmdeed|sssnmmmddm|skkkkkkkkd|ssnssmmnmm|.snssmmdm.",
+        "drowned": "t#4f928c d#376a68 l#77bba9 g#46a332 h#2b721d c#b4fff2 b#62d0d6|ggtdtldtgh|ghttldttdg|gtdtttltdt|dttldttttd|tccttttcct|tccdttdcct|dttdbbdttd|ttbbbbbbtt|tdbccccbdt|.dtdttdtd.",
+        "giant": "z#6ea64e l#93c86e d#4b7c35 h#345a24 c#1fb8b5|hhdhd|dzzdz|zllll|hhhzl|kkkzl|kkkzz|zlddd|dzhhh|hdhhh|ccchh",
+        "husk": "*s#cbb07b l#ead5a4 d#977c4d n#6b5733|lldll|dsdsl|sdsss|sslsd|skksd|skkss|dllsd|sdnnn|dnnnn|.sdnn",
+        "phantom": "p#5468b0 d#303f75 l#8093dc g#c4ff5a h#5ee02a||d....|pd.dd|plllp|gghpp|gghpp|ppppp|.dppp|.wddd|...dd",
+        "skeleton": "s#ebe8e3 g#c0bbb5 d#8d8782|sssgs|sgsss|ssssg|gssss|skkss|skksg|gssdd|skkkk|sgsgs|.gsgs",
+        "skeleton_horse": "s#ebe8e1 g#b8b2a8 d#6e6862|.s...|.sg..|.ssss|.sgss|.kkss|.kksg|.dgss|.dggg|.gkgg|..wgw",
+        "stray": "h#527379 i#375359 s#d3e5e7 g#9cb5ba d#7d989e e#f4ffff|hihhi|hhihh|ihhih|hsgih|skkss|seesg|gssdd|skkkk|hsgss|.hsgh",
+        "wither_skeleton": "b#565053 l#706a6d d#393437 n#0d090b|bdbbl|lbbdb|bblbb|dbbbb|bnnbl|bnnbb|lbbdd|bbnnn|dbnnn|.bdbl",
+        "zombie": "z#6fa84f l#93c970 d#4d7f37 h#365f26|dhddh|dzzdz|dzlll|zlzll|zkkzl|zkkzz|zlldd|dzzhh|ddhhh|.dhdd",
+        "zombie_horse": "g#5ea05a l#92d383 d#2f5f38 n#1c3a26|.d...|.gd.d|.ggdl|.glll|.gglg|.kkgg|.kkdg|.nnnn|.nlnn|..nnn",
+        "zombie_villager": "g#679a40 l#8dba5b d#41672a b#2a170d r#d2262e n#365720|gglgg|lgggl|gglgg|dgggg|dbbbb|gwrgg|gwrgn|dggnn|ddgnn|.ddnn",
+    },
+    "square": {
+        "breeze": "p#a99fe0 l#d3ccfa d#6d6ab8 b#40509a n#24315f y#ffdf55 s#e8eefd|.pppp|plppd|ppdpp|pdbbb|ssbbb|sssbb|yynnb|yynnn|ssnnn|.ssss",
+        "cave_spider": "b#22707a d#11434d r#ff2e26 m#a3130f f#e3d5bf|.dbbd|brbbd|bbmbb|rbdbm|rbrrm|bdrrm|bbdbb|bdfbd|.dfdb|..f..",
+        "creeper": "g#52b248 l#97dc8b d#2f7f2c n#0f170b v#d3efca|gldggldgvl|dgglgdggld|glgdgglgdg|gnnnglnnnl|lnnndgnnng|dgglnngdgg|gldnnnngld|vggnnnndgg|dglndgnglg|.gldggdlg.",
+        "silverfish": "g#aab0b6 d#737a83 b#8fabc0 y#a9a88e|..b.y|b.gyg|ygbgg|.gggd|bkkgg|.kkgg|ygdgg|.dggd|..ddd|",
+        "slime": "s#76c95f l#aeeb96 d#519c40 n#2b6624|lllll|lssss|lssss|snnss|snnss|snnss|sssss|sssssnssss|dssss|ddddd",
+        "spider": "b#66554a d#413329 r#ff2e26 m#a3130f f#e3d5bf|.dbbd|brbbd|bbmbb|rbdbm|rbrrm|bdrrm|bbdbb|bdfbd|.dfdb|..f..",
+    },
+    "sunburst": {
+        "blaze": "*y#f9c93f l#fff39a o#e08a1c d#a34c0d n#56200a|.llyl|lylyy|ylyyy|yyyly|ynwyy|ynwyo|oyooo|dodoo|ndodd|.nddn",
+        "ghast": "*s#ddd6d6 d#453d41 t#cbb0bd|.wwww|wtwww|wwtwt|wwwww|wdddw|wstww|wwtww|swwww|.wwdd|.swdd",
+        "hoglin": "*p#eb9a6c l#ffc094 d#b8653f h#6e3f2a t#fff3b8 g#bbac6c n#5e2216|.dhhh|ddphh|ddppl|tdplp|tkwpl|tkwpp|gdlll|gdnll|.dnll|..ddd",
+        "magma_cube": "m#43130d d#260906 r#74200f o#f25f1c y#ffd84f|mdmrm|dmmmd|mrmmm|mooom|myyym|mmmdm|rmdmm|mrooo|dmrrm|.dmrm",
+        "piglin": "*p#ec9f72 l#ffc59c d#ad5f39 e#cb8257 n#77251e t#fff5ba g#cfc27c|.ppll|eplpp|epppp|epppl|dwkpp|dwkpp|eplll|dtnll|dgnll|..ddd",
+        "piglin_brute": "*p#ec9f72 l#ffc59c d#ad5f39 e#cb8257 n#77251e t#fff5ba g#cfc27c s#93261f y#ffc93a|.ppllllpp.|eplppppspe|epppppppse|eppplllpse|dwkppppksd|dwkppppksd|eplllllspe|dtnllllntd|dgnllllngd|.kyykkyyk.",
+        "strider": "*r#b53c3e d#7c2226 l#d25855 h#f2e6cd n#4b1216|h..d.|hrrrr|rlrrr|hrrdr|rrrrr|wkrrr|wkrlr|rrrrr|dnnnn|.rdrr",
+        "zoglin": "*p#ee8f8c l#ffbab3 s#dfdbd7 g#6f9040 d#bd5a59 n#53191d t#fff3dc|..sgppll..|.ssggpplp.|sssgpppppd|tsssgppppt|tkksgppkwt|tkksgplkwt|sssgglllpd|.ssgllllg.|.snglplnp.|..sggddd..",
+        "zombified_piglin": "*p#f09c94 g#6f9a44 d#b5605a s#ffc4b6 n#7d2f30 t#fff3dc|..gggpp...|.gggggppp.|gggggppppp|ggggpppppp|gkkgppkkpp|dgggssspgd|dggssssspd|.gsnssnsp.|tgsssssspt|..gggppp..",
+    },
+    "hexagon": {
+        "enderman": "b#211b25 d#120d15 l#3b3241 m#e79bff p#bf45ea|bblbb|lbbbd|bbdbb|bdbbb|wmwbb|mpmbb|bbbbd|lbddd|bdddb|.bbdb",
+        "endermite": "p#634a83 d#402f5c l#866cae e#96203e r#ff5a78||..lpp|.lppd|ppddd|dpeer|ppeee|ddddd|.pppd|.dppp|..ddd",
+        "shulker": "p#a46fa6 d#7a4a80 l#c593c4 y#f5f1b8 n#38223d|dpdpd|pllll|dlppp|pdddd|nyyyy|nykwy|nyyyy|dpppp|pllll|dpdpd",
+    },
+    "house": {
+        "iron_golem": "i#ddd0c3 l#f3eae0 g#b3a294 b#59463a r#dd2230 n#c0a28c v#6f9a3e|.llii|iiiig|igiii|bbbbb|ikrin|ikrin|giinn|viinn|vgiin|vviig",
+        "snow_golem": "*o#e88a1e l#fbbd58 d#ad5a0c n#3b1605|dlodo|lnood|onnoo|lnnno|oolod|dodol|nolon|nnnnn|onlnn|dlodo",
+        "villager": "*s#cb9275 l#e0ad90 d#a4694f b#2f1d0e g#23a548 n#985c3f m#773d2e|.ssll|sslss|sssls|dssss|dbbbb|swgss|swgsn|dssnn|dsmnn|.ddnn",
+        "wandering_trader": "h#3f64ad i#2a447a y#eeb23a o#a8661c r#a81c13 s#cb9275 b#2f1d0e g#23a548 n#985c3f|ihhhh|hhiih|oyyoy|yorrr|yobbb|ywgss|ywgsn|orrsn|yrrrn|oyrrr",
+    },
+    "shield": {
+        "evoker": "i#98a3a3 l#b7c0bf d#758080 b#262123 g#2e8f4a n#667171 y#e6bf40|illii|iilii|iiiil|bbiii|ibbbi|iwgii|iwgnn|didnn|.ddnn|.yyyn",
+        "illusioner": "h#2478c0 j#154f86 o#b5dcf6 i#98a3a3 d#758080 b#262123 g#2e8f4a n#667171|hhhhj|hohhh|jhhhh|hjjjj|hbbii|hwgbi|hwgnn|jdinn|.jdnn|..jhn",
+        "pillager": "i#98a3a3 l#b7c0bf d#758080 b#262123 g#2e8f4a n#667171 r#8f2c33 c#74472b|iiill|ilili|liiii|bbiii|ibbbi|iwgii|iwgnn|didnn|.cdnn|.crrn",
+        "ravager": "g#8d827a d#5c524c l#aba098 e#1b1614 u#4fcf70 n#352b27 t#dbe3d3 m#4a403a|t....|tdggg|dglgd|gdggl|dggdg|eeeee|dwugn|mdgnn|.tknn|.tkkn",
+        "vex": "v#adc4dc d#6c88a8 l#dbe8f4 n#48658a|.lvvv|vllvv|dvvvd|nddvd|wwndd|wwwvd|vvvvd|dvnnn|.dvvv|..dvv",
+        "vindicator": "i#98a3a3 l#b7c0bf d#758080 b#262123 g#3a86c0 n#667171 r#46221f|iilii|liiil|iliii|bbiii|bbbbi|iwgbi|iwgnn|didnn|.rdnn|.rrrn",
+        "witch": "h#2c2530 j#4a3f52 e#35d052 s#d3b39d d#a78672 b#2f2019 p#7f4fa8 o#9f5b3c q#6e3520|...he|..jhe|hhhhh|jjjjj|dbbbb|swpss|swpso|dssoo|.dsooqosd.|..doo",
+    },
+    "crown": {
+        "elder_guardian": "*s#d6cfb8 l#f0ead6 d#a0987d b#736b50 o#a39bd0 q#eab09a r#a8283a|o.lld|.lssd|lsdss|sbbbb|osqwr|osqwr|sdsds|ssdss|.dssd|o.ddo",
+        "ender_dragon": "b#2c2733 d#17131b l#4b4356 h#a19ab0 m#f6c0ff p#b84ff0|h....|hd.bb|hbbbb|blblb|bppbb|bmmpb|bbbbd|.dbld|.blbb|..dwd",
+        "warden": "t#15556a d#0c323e l#23808f q#35a9b5 e#04070c c#4df2f7|c.tlt|cqtdt|ctdtt|tdddl|dtqqq|tqeee|qeeee|qeqqq|dqtdt|.tdtt",
+        "wither": "b#413b39 d#272221 l#5f5855 g#e0dbd5 n#0c0909|dbbld|bbdbb|blblb|bbbld|nnnnb|bgggb|bgggl|lbbll|bgggg|.dbbb",
+    },
 }
 
 
-# Where bits of chocolate may show between the parts of a face.
-DOUGH_CHIPS = [(5, 4), (6, 4), (11, 5), (4, 7), (12, 7), (5, 10), (10, 10)]
+def edges(area: set) -> set:
+    return {(x, y) for x, y in area if not {(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)} <= area}
 
 
-def portrait(mob: str, raw: bool) -> Image.Image:
-    """A cookie of dough in the mob's color, with its face on top. The dough stays visible, so the face is part of the cookie."""
-    color, palette, art = MOBS[mob]
-    palette = SHARED | colors(palette)
-    bake, plain = (dough, RAW) if raw else (baked, BAKED)
-    (red, _, blue), light = rgb(color), sum(rgb(color))
-    # Blue, black and white dough needs more color, or it looks like plain dough.
-    themed = bake(mix(plain, color, .72 if blue > red or not 260 < light < 590 else .55))
-    if light < 260:
-        themed["4"] = mix(themed["4"], themed["3"], .6)
-    rim = bake(mix(plain, color, .15))
-    image = cookie({key: (themed if key in BODY else rim)[key] for key in themed}, raw)
-    lines = [line + line[::-1] if len(line) == 6 else line for line in art.split("|")]
-    assert len(lines) == 9, mob
-    face = {(x, y): letter for y, line in enumerate(lines, 4 if raw else 3) for x, letter in enumerate(line, 2)}
-    surface = {(x, y): letter for y, line in enumerate(rows(RAW_COOKIE if raw else COOKIE), 3 if raw else 2)
-               for x, letter in enumerate(line) if letter in BODY}
-    for spot, tone in surface.items():
-        letter = face.get(spot, ".")
-        if letter != ".":
-            icing = palette[letter]
-            # Eyes and mouths stay clear. Everything else is baked in and shaded like the dough.
-            if letter not in SHARED and sum(rgb(icing)) > 330:
-                icing = bake(mix(icing, themed[tone], .15))[tone]
-            image.putpixel(spot, rgb(icing) + (255,))
-    for x, y in DOUGH_CHIPS:
-        y += raw
-        around = [face.get((x + dx, y + dy), ".") for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
-        if (x, y) in surface and set(around) == {"."}:
-            image.putpixel((x, y), rgb(CHIP["ck"[(x + y) % 2]]) + (255,))
+def biscuit(shape: str, tones: dict) -> tuple[Image.Image, set]:
+    """A plain biscuit, and its flat middle, where the jam goes."""
+    outside = {(x, y) for y, line in enumerate(rows(SHAPES[shape][1])) for x, letter in enumerate(line) if letter == "#"}
+    image = Image.new("RGBA", (16, 16))
+    draw = lambda spot, tone: image.putpixel(spot, rgb(tones[tone]) + (255,))
+    outline = edges(outside)
+    for x, y in outline:
+        draw((x, y), "B" if (x, y + 1) not in outside else "R" if (x + 1, y) not in outside or y > 9 else "T")
+    rim = outside - outline
+    for x, y in rim:
+        draw((x, y), "h" if x + y < 17 else "l")
+    middle = rim - edges(rim)
+    # Notches in the outline don't reach the middle.
+    if shape in ("round", "sunburst"):
+        middle = {(x, y) for x, y in rim if math.hypot(x - 7.5, y - 7.5) < 5.7}
+    elif shape in ("square", "shell"):
+        middle = {(x, y) for x, y in middle if 2 < x < 13 and 2 < y < 13}
+    groove = edges(middle)
+    for x, y in middle:
+        draw((x, y), "g" if (x, y) in groove and x + y < 15 else "c")
+    return image, rim
+
+
+def jam(image: Image.Image, room: set, cells: dict, edge: str, wet: bool):
+    """Presses colored spots into a biscuit: dark at the top, where the dough is higher, with a lit edge of dough below."""
+    cells = {spot: rgb(color) for spot, color in cells.items() if spot in room}
+    for x, y in cells:
+        if (x, y + 1) in room and (x, y + 1) not in cells:
+            image.putpixel((x, y + 1), rgb(edge) + (255,))
+    for (x, y), color in cells.items():
+        if (x, y - 1) not in cells:
+            color = mix(color, "#280a05", .25 if wet else .12)
+        elif wet and cells[x, y - 1] == color and (x - 1, y) not in cells and cells.get((x + 1, y)) == color and (x, y - 2) not in cells:
+            color = mix(color, "#ffffff", .55)
+        image.putpixel((x, y), color + (255,))
+
+
+def portrait(shape: str, mob: str, raw: bool) -> Image.Image:
+    """The cookie of a vanilla mob."""
+    palette, *art = MOBS[shape][mob].split("|")
+    assert len(art) == 10 and all(len(line) in (0, 5, 10) for line in art), mob
+    tones = (RAW_COCOA if raw else COCOA) if palette.startswith("*") else (RAW_BISCUIT if raw else BISCUIT)
+    palette = SHARED | colors(palette.lstrip("*"))
+    image, room = biscuit(shape, tones)
+    cells = {(x, y): palette[letter] for y, line in enumerate(art, SHAPES[shape][0])
+             for x, letter in enumerate(line + line[::-1] if len(line) == 5 else line, 3) if letter != "."}
+    if raw:
+        cells = {spot: mix(color, tones["h"], .14) for spot, color in cells.items()}
+    jam(image, room, cells, tones["j"], not raw)
     return image
+
+
+# Mobs from other mods get a round biscuit filled with jam in the colors of their spawn egg.
+FACE = """
+.ww....ww.
+.wk....kw.
+.kk....kk.
+..........
+...k..k...
+....kk....
+"""
+SPOTS = """
+...33.....
+..333...3.
+...3...333
+........3.
+3.........
+33........
+3.......33
+.......333
+...33...3.
+....3.....
+"""
+
+
+def strangers(raw: bool) -> dict[str, Image.Image]:
+    """The layers of a cookie for any other mob: jam and spots, which the game tints, and the biscuit around them with a face on top."""
+    tones = RAW_BISCUIT if raw else BISCUIT
+    image, _ = biscuit("round", tones)
+    hole = {(x, y) for x in range(16) for y in range(16) if math.hypot(x - 7.5, y - 7.5) < 5}
+    base, spots = Image.new("RGBA", (16, 16)), Image.new("RGBA", (16, 16))
+    pattern = rows(SPOTS)
+    for x, y in hole:
+        top, glint = (x, y - 1) not in hole, not raw and (x, y) in ((5, 4), (4, 5))
+        base.putpixel((x, y), (255 if glint else 185 if top else 235,) * 3 + (255,))
+        if pattern[y - 3][x - 3] == "3" and not glint:
+            spots.putpixel((x, y), (190 if top else 240,) * 3 + (255,))
+        image.putpixel((x, y), (0, 0, 0, 0))
+        if (x, y + 1) not in hole:
+            image.putpixel((x, y + 1), rgb(tones["j"]) + (255,))
+    return {"base": base, "spots": spots, "face": layered(image, paint("\n".join("..." + line + "..." for line in rows(FACE)), SHARED, 5))}
 
 
 GIANT = """
@@ -658,7 +900,6 @@ def items() -> dict[str, Image.Image]:
     soggy = press(cookie(SOGGY), SOGGY_SPOTS, SOGGY, 3)
     sticky = press(chocolate_chip, STICKY_HONEY, STICKY, 3)
     sticky.alpha_composite(paint("........d.......\n........k.......", STICKY, 12))
-    raw_mob, mob = {k: mix(v, "#ffffff", .35) for k, v in GRAY.items()}, GRAY
     out = {
         "cookie_dough": paint(COOKIE_DOUGH, dough(RAW), 2), "raw_cookie": studded(True, RAW, CHIP, RAW_CHIPS),
         "charcoal_cookie": press(cookie(CHARCOAL), CHARCOAL_CRACKS, CHARCOAL, 4),
@@ -676,19 +917,17 @@ def items() -> dict[str, Image.Image]:
         "incomplete_clockwork_cookie": layered(chocolate_chip, half), "clockwork_cookie": clock,
         "cookie_crumbs": paint(CRUMBS, baked(BAKED) | CHIP, 5),
         "crumb_cookie": press(cookie(baked("#cc8a4e")), CRUMBLED_BITS, CRUMBLED, 3),
-        "raw_mob_cookie_base": cookie(raw_mob, True), "mob_cookie_base": cookie(mob),
         "gingerbread_dough": gingerbread(True), "gingerbread": gingerbread(False),
     }
     for name, (color, palette, layout) in STUDS.items():
         out[f"raw_{name}_cookie"] = studded(True, color, colors(palette), layout)
         out[f"{name}_cookie"] = studded(False, color, colors(palette), layout)
-    for name, tones, raw in [("raw_mob_cookie", raw_mob, True), ("mob_cookie", mob, False)]:
-        empty = Image.new("RGBA", (16, 16))
-        out[name + "_spots"] = press(empty, SPOTS, tones, 3, raw)
-        # The rim stays plain, whatever the mob.
-        rim = cookie({key: tone for key, tone in (dough(RAW) if raw else baked(BAKED)).items() if key in "TRB"}, raw)
-        out[name + "_face"] = layered(rim, face())
-        out |= {f"{name}/{mob_name}": portrait(mob_name, raw) for mob_name in MOBS}
+    for name, raw in [("raw_mob_cookie", True), ("mob_cookie", False)]:
+        out |= {f"{name}_{layer}": image for layer, image in strangers(raw).items()}
+        out |= {f"{name}/{shape}/{mob}": portrait(shape, mob, raw) for shape, mobs in MOBS.items() for mob in mobs}
+    for shape in SHAPES:
+        plain_biscuit, _ = biscuit(shape, BISCUIT)
+        out |= {f"mob_cookie_dip/{shape}": dip(plain_biscuit), f"mob_cookie_dunk/{shape}": milk(plain_biscuit)}
     bottom = paint(SLAB, GRAY, 8)
     pressed = {"bottom": bottom, "top": paint(SLAB, GRAY, 2), "cream": layered(paint(PRESSED_CREAM, CREAM, 8), paint(SLAB_CHIPS, CHIP, 2))}
     out["soggy_cookie"] = layered(soggy, paint("...ld.....d.....\n....d...........", SOGGY, 14))
@@ -703,7 +942,6 @@ def items() -> dict[str, Image.Image]:
     for name in ("charcoal", "haunted", "soggy", "sticky", "cinder", "cardboard", "fortune", "study", "redstone", "clockwork", "crumb", "dunked", *STUDS):
         out[f"{name}_cookie_dip"] = dip(soggy if name == "soggy" else out[f"{name}_cookie"])
     out["dipped_cookie"] = layered(chocolate_chip, dip(chocolate_chip))
-    out["mob_cookie_dip"] = dip(out["mob_cookie_base"])
     out["cookie_sandwich_dip"] = dip(*pressed.values())
     out["raw_giant_cookie"] = paint(GIANT, dough(RAW) | CHIP, 1)
     out["giant_cookie"] = paint(GIANT, baked(BAKED) | CHIP, 1)
@@ -1691,10 +1929,14 @@ def icon() -> Image.Image:
 
 
 def main():
-    for folder in ("item/mob_cookie", "item/raw_mob_cookie", "block", "mob_effect"):
+    for folder in ("block", "mob_effect"):
         (TEXTURES / folder).mkdir(parents=True, exist_ok=True)
+    for folder in ("mob_cookie", "raw_mob_cookie", "mob_cookie_dip", "mob_cookie_dunk"):
+        shutil.rmtree(TEXTURES / "item" / folder, ignore_errors=True)
     for name, image in items().items():
-        image.save(TEXTURES / f"item/{name}.png")
+        path = TEXTURES / f"item/{name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        image.save(path)
     for name, image in blocks().items():
         image.save(TEXTURES / f"block/{name}.png")
     save_neon("neon_cookie", NEON)

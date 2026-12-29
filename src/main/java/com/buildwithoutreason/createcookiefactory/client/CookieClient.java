@@ -9,6 +9,7 @@ import com.buildwithoutreason.createcookiefactory.item.CookieItem;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
 import com.buildwithoutreason.createcookiefactory.item.MobColors;
 import com.buildwithoutreason.createcookiefactory.item.Sandwich;
+import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
@@ -43,6 +44,7 @@ public final class CookieClient {
     }
 
     private static void models(FMLClientSetupEvent event) {
+        PonderIndex.addPlugin(new CookiePonder());
         event.enqueueWork(() -> {
             CookieItems.dippable().forEach(item -> ItemProperties.register(item, CreateCookieFactory.id("dipped"),
                     (stack, level, entity, seed) -> CookieItem.isDipped(stack) ? 1 : 0));

@@ -33,18 +33,22 @@ import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A flat item that shows the face of the mob it was shaped on. Every mob listed in the model has a picture of its own, which
- * takes the place of the first three layers. Those layers, tinted like the mob's spawn egg, stand in for all other mobs.
+ * A flat item that shows the face of the mob it was shaped on. Every mob listed in the model has a picture of its own, on a
+ * biscuit in the shape of its group, and the coatings of that shape go on top. All other mobs get the model's plain layers,
+ * the first two of them tinted like the mob's spawn egg.
  */
-record MobCookieModel(ResourceLocation pictures, List<ResourceLocation> mobs) implements IUnbakedGeometry<MobCookieModel> {
-    private static final int PLAIN_LAYERS = 3;
+record MobCookieModel(ResourceLocation pictures, List<ResourceLocation> coatings, Map<ResourceLocation, String> shapes) implements IUnbakedGeometry<MobCookieModel> {
+    private static final int TINTED_LAYERS = 2;
 
     static final IGeometryLoader<MobCookieModel> LOADER = new IGeometryLoader<>() {
         @Override
         public MobCookieModel read(JsonObject json, JsonDeserializationContext context) {
-            List<ResourceLocation> mobs = new ArrayList<>();
-            GsonHelper.getAsJsonArray(json, "mobs").forEach(mob -> mobs.add(ResourceLocation.parse(mob.getAsString())));
-            return new MobCookieModel(ResourceLocation.parse(GsonHelper.getAsString(json, "pictures")), mobs);
+            List<ResourceLocation> coatings = new ArrayList<>();
+            GsonHelper.getAsJsonArray(json, "coatings").forEach(coating -> coatings.add(ResourceLocation.parse(coating.getAsString())));
+            Map<ResourceLocation, String> shapes = new HashMap<>();
+            GsonHelper.getAsJsonObject(json, "shapes").entrySet().forEach(shape -> shape.getValue().getAsJsonArray()
+                    .forEach(mob -> shapes.put(ResourceLocation.parse(mob.getAsString()), shape.getKey())));
+            return new MobCookieModel(ResourceLocation.parse(GsonHelper.getAsString(json, "pictures")), coatings, shapes);
         }
     };
 
@@ -56,15 +60,17 @@ record MobCookieModel(ResourceLocation pictures, List<ResourceLocation> mobs) im
             plain.add(sprites.apply(context.getMaterial("layer" + layer)));
         }
         Map<EntityType<?>, BakedModel> byMob = new HashMap<>();
-        for (ResourceLocation id : mobs) {
-            EntityType<?> mob = BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
-            if (mob != null) {
-                List<TextureAtlasSprite> layers = new ArrayList<>(plain.subList(PLAIN_LAYERS, plain.size()));
-                layers.addFirst(sprites.apply(new Material(InventoryMenu.BLOCK_ATLAS, pictures.withSuffix("/" + id.getPath()))));
-                byMob.put(mob, layers(context, state, layers, PLAIN_LAYERS, ItemOverrides.EMPTY));
-            }
-        }
+        shapes.forEach((id, shape) -> BuiltInRegistries.ENTITY_TYPE.getOptional(id).ifPresent(mob -> {
+            List<TextureAtlasSprite> layers = new ArrayList<>();
+            layers.add(sprites.apply(picture(pictures, shape + "/" + id.getPath())));
+            coatings.forEach(coating -> layers.add(sprites.apply(picture(coating, shape))));
+            byMob.put(mob, layers(context, state, layers, TINTED_LAYERS, ItemOverrides.EMPTY));
+        }));
         return layers(context, state, plain, 0, new ByMob(overrides, byMob));
+    }
+
+    private static Material picture(ResourceLocation folder, String name) {
+        return new Material(InventoryMenu.BLOCK_ATLAS, folder.withSuffix("/" + name));
     }
 
     /** The tint of a layer goes by its number, so layers with colors of their own start after the tinted ones. */
