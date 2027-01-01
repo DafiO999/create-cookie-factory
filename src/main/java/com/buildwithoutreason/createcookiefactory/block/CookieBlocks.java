@@ -89,8 +89,8 @@ public final class CookieBlocks {
 
     public static final Supplier<BlockEntityType<CookieHolderBlockEntity>> COOKIE_STAND_ENTITY =
             entity("cookie_stand", CookieHolderBlockEntity::stand, COOKIE_STAND);
-    public static final Supplier<BlockEntityType<CookieHolderBlockEntity>> COOKIE_JAR_ENTITY =
-            entity("cookie_jar", CookieHolderBlockEntity::jar, COOKIE_JAR);
+    public static final Supplier<BlockEntityType<CookieJarBlockEntity>> COOKIE_JAR_ENTITY =
+            entity("cookie_jar", CookieJarBlockEntity::new, COOKIE_JAR);
     public static final Supplier<BlockEntityType<CookieFrameBlockEntity>> COOKIE_FRAME_ENTITY =
             entity("cookie_frame", CookieFrameBlockEntity::new, COOKIE_FRAME);
     public static final Supplier<BlockEntityType<OvenTimerBlockEntity>> OVEN_TIMER_ENTITY =

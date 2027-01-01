@@ -49,23 +49,23 @@ Mix the dough, press something into it, bake it in the wind of a fan, and dip it
 
 ## Download
 
-Every push to `main` builds the mod: open the latest [build](https://github.com/DafiO999/create-cookie-factory/actions/workflows/build.yml) and download `jars`. It holds one file per Create version. Put the one that matches your Create in your `mods` folder, on the server and on every client.
+Get the mod from the [latest release](https://github.com/DafiO999/create-cookie-factory/releases/latest). It has one file per Create version. Put the one that matches your Create in your `mods` folder, on the server and on every client.
 
 All files are for Minecraft 1.21.1, NeoForge 21.1 and Java 21.
 
 | Create | File |
 | --- | --- |
-| 6.0.10 or a later 6.0 release | `create-cookie-factory-neoforge-1.21.1-create-6.0.10-0.1.0.jar` |
-| 6.0.9 | `create-cookie-factory-neoforge-1.21.1-create-6.0.9-0.1.0.jar` |
-| 6.0.8 | `create-cookie-factory-neoforge-1.21.1-create-6.0.8-0.1.0.jar` |
-| 6.0.7 | `create-cookie-factory-neoforge-1.21.1-create-6.0.7-0.1.0.jar` |
-| 6.0.6 | `create-cookie-factory-neoforge-1.21.1-create-6.0.6-0.1.0.jar` |
-| 6.0.5 | `create-cookie-factory-neoforge-1.21.1-create-6.0.5-0.1.0.jar` |
-| 6.0.4 | `create-cookie-factory-neoforge-1.21.1-create-6.0.4-0.1.0.jar` |
-| 6.0.3 | `create-cookie-factory-neoforge-1.21.1-create-6.0.3-0.1.0.jar` |
-| 6.0.2 | `create-cookie-factory-neoforge-1.21.1-create-6.0.2-0.1.0.jar` |
-| 6.0.1 | `create-cookie-factory-neoforge-1.21.1-create-6.0.1-0.1.0.jar` |
-| 6.0.0 | `create-cookie-factory-neoforge-1.21.1-create-6.0.0-0.1.0.jar` |
+| 6.0.10 or a later 6.0 release | `create-cookie-factory-neoforge-1.21.1-create-6.0.10-0.1.1.jar` |
+| 6.0.9 | `create-cookie-factory-neoforge-1.21.1-create-6.0.9-0.1.1.jar` |
+| 6.0.8 | `create-cookie-factory-neoforge-1.21.1-create-6.0.8-0.1.1.jar` |
+| 6.0.7 | `create-cookie-factory-neoforge-1.21.1-create-6.0.7-0.1.1.jar` |
+| 6.0.6 | `create-cookie-factory-neoforge-1.21.1-create-6.0.6-0.1.1.jar` |
+| 6.0.5 | `create-cookie-factory-neoforge-1.21.1-create-6.0.5-0.1.1.jar` |
+| 6.0.4 | `create-cookie-factory-neoforge-1.21.1-create-6.0.4-0.1.1.jar` |
+| 6.0.3 | `create-cookie-factory-neoforge-1.21.1-create-6.0.3-0.1.1.jar` |
+| 6.0.2 | `create-cookie-factory-neoforge-1.21.1-create-6.0.2-0.1.1.jar` |
+| 6.0.1 | `create-cookie-factory-neoforge-1.21.1-create-6.0.1-0.1.1.jar` |
+| 6.0.0 | `create-cookie-factory-neoforge-1.21.1-create-6.0.0-0.1.1.jar` |
 
 A file made for another Create version stops the game at startup and names the version it needs.
 

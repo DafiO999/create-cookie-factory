@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- **Faster Cookie Jars.** Full jars take far less work to draw, so large bakeries run more smoothly. They look the same as before.
+
 ## 0.1.0
 
 The first version of Create: Cookie Factory. It runs on NeoForge 1.21.1 with any Create 6.0 release, on the server and on every client. Each Create version from 6.0.0 to 6.0.10 has its own file, and the one for 6.0.10 also accepts later 6.0 releases.
