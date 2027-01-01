@@ -49,25 +49,9 @@ Mix the dough, press something into it, bake it in the wind of a fan, and dip it
 
 ## Download
 
-Get the mod from the [latest release](https://github.com/DafiO999/create-cookie-factory/releases/latest). It has one file per Create version. Put the one that matches your Create in your `mods` folder, on the server and on every client.
+Get the mod from the [latest release](https://github.com/DafiO999/create-cookie-factory/releases/latest) and put the file in your `mods` folder, on the server and on every client.
 
-All files are for Minecraft 1.21.1, NeoForge 21.1 and Java 21.
-
-| Create | File |
-| --- | --- |
-| 6.0.10 or a later 6.0 release | `create-cookie-factory-neoforge-1.21.1-create-6.0.10-0.1.1.jar` |
-| 6.0.9 | `create-cookie-factory-neoforge-1.21.1-create-6.0.9-0.1.1.jar` |
-| 6.0.8 | `create-cookie-factory-neoforge-1.21.1-create-6.0.8-0.1.1.jar` |
-| 6.0.7 | `create-cookie-factory-neoforge-1.21.1-create-6.0.7-0.1.1.jar` |
-| 6.0.6 | `create-cookie-factory-neoforge-1.21.1-create-6.0.6-0.1.1.jar` |
-| 6.0.5 | `create-cookie-factory-neoforge-1.21.1-create-6.0.5-0.1.1.jar` |
-| 6.0.4 | `create-cookie-factory-neoforge-1.21.1-create-6.0.4-0.1.1.jar` |
-| 6.0.3 | `create-cookie-factory-neoforge-1.21.1-create-6.0.3-0.1.1.jar` |
-| 6.0.2 | `create-cookie-factory-neoforge-1.21.1-create-6.0.2-0.1.1.jar` |
-| 6.0.1 | `create-cookie-factory-neoforge-1.21.1-create-6.0.1-0.1.1.jar` |
-| 6.0.0 | `create-cookie-factory-neoforge-1.21.1-create-6.0.0-0.1.1.jar` |
-
-A file made for another Create version stops the game at startup and names the version it needs.
+It needs Minecraft 1.21.1, NeoForge 21.1 and Java 21, and works with Create 6.0.0 to 6.0.10 and later 6.0 releases.
 
 [JEI](https://modrinth.com/mod/jei) is optional and shows the recipes.
 
@@ -293,14 +277,14 @@ These tags in the `create_cookie_factory` namespace can be extended by a data pa
 Use JDK 25 as the Gradle JVM; the toolchain downloads JDK 21 if needed.
 
 ```sh
-./gradlew releaseJars
+./gradlew releaseJar
 ```
 
-One JAR per Create version lands in `build/release/`. The versions are listed in `gradle/create-versions.properties`, and Create itself comes from Modrinth.
+The JAR lands in `build/release/` and runs on every Create version in `gradle/create-versions.properties`. Create itself comes from Modrinth.
 
 `./gradlew runClient` and `./gradlew runServer` start the game with the Create version in `gradle.properties`. `./gradlew runGameTestServer` makes every cookie on real Create machines and checks what eating it does. Add `-PcreateVersion=6.0.6` to any of them to use another Create version, and `-PwithMods` to the client or the tests to load the mods listed under [Other mods](#other-mods).
 
-Code that differs between Create versions is in `src/compat`. The build rewrites the recipes for versions that use an older recipe format.
+Code that differs between Create versions is in `src/compat`. The build also writes the recipes in the formats that older versions use, and the game picks the right ones when it starts.
 
 `python3 -I tools/generate-data.py` rewrites the recipes, tags, models and English text. `python3 -I tools/make-art.py` redraws the textures and the icon and needs Pillow.
 

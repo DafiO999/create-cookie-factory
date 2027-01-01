@@ -28,14 +28,14 @@ jobs:
         run: echo "create=$(grep -oE '^[0-9.]+' gradle/create-versions.properties | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Jars
+    name: Jar
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - &checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      # Jar checks, CurseForge metadata and the upload itself, against a stand-in CurseForge.
+      # Jar check, CurseForge metadata and the upload itself, against a stand-in CurseForge.
       - name: Test the release script
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
 
@@ -51,15 +51,15 @@ jobs:
       - &gradle
         uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
 
-      - run: ./gradlew build releaseJars --no-daemon
+      # Also checks that the classes fit every Create release.
+      - run: ./gradlew build releaseJar --no-daemon
 
-      # One jar per Create release, each declaring only the Create releases it is for.
-      - name: Check the release jars
+      - name: Check the release jar
         run: .github/scripts/curseforge_upload.py --verify
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: jars
+          name: jar
           path: build/release/*.jar
           if-no-files-found: error
 
@@ -80,7 +80,7 @@ jobs:
       - *gradle
       - run: ./gradlew runGameTestServer -PcreateVersion=${{ matrix.create }} --no-daemon
 
-  # Branch protection requires the check named "build", so it stands for the jars and every game test. It must always run:
+  # Branch protection requires the check named "build", so it stands for the jar and every game test. It must always run:
   # GitHub counts a skipped check as passed.
   required:
     name: build
@@ -93,7 +93,7 @@ jobs:
         env:
           RESULTS: ${{ needs.versions.result }} ${{ needs.build.result }} ${{ needs.gametest.result }}
 
-  # Publishes the jars the build job made, once the game tests pass on every Create release. The release environment
+  # Publishes the jar the build job made, once the game tests pass on every Create release. The release environment
   # keeps the CurseForge token and accepts only v* tags.
   publish:
     needs: [build, gametest]
@@ -108,10 +108,10 @@ jobs:
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: jars
+          name: jar
           path: build/release
 
-      # The tag must match modVersion, CHANGELOG.md must have its section, every jar must match its Create release and
+      # The tag must match modVersion, CHANGELOG.md must have its section, the jar must declare the right versions and
       # CurseForge must know every tag, all before anything is published.
       - name: Check the release
         env:
@@ -130,7 +130,7 @@ jobs:
           --title "Create: Cookie Factory ${GITHUB_REF_NAME#v}"
           --notes-file build/release-notes.md
 
-      - name: Upload jars to CurseForge
+      - name: Upload the jar to CurseForge
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}

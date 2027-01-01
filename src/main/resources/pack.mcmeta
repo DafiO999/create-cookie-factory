@@ -1,0 +1,26 @@
+{
+  "pack": {
+    "description": "Create: Cookie Factory",
+    "pack_format": 48,
+    "supported_formats": [34, 48]
+  },
+  "neoforge:overlays": {
+    "entries": [
+      {
+        "neoforge:conditions": [{"type": "create_cookie_factory:create_before", "version": "6.0.7"}],
+        "formats": [34, 48],
+        "directory": "before_create_6.0.7"
+      },
+      {
+        "neoforge:conditions": [{"type": "create_cookie_factory:create_before", "version": "6.0.3"}],
+        "formats": [34, 48],
+        "directory": "before_create_6.0.3"
+      },
+      {
+        "neoforge:conditions": [{"type": "create_cookie_factory:create_before", "version": "6.0.1"}],
+        "formats": [34, 48],
+        "directory": "before_create_6.0.1"
+      }
+    ]
+  }
+}

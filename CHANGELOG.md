@@ -2,6 +2,7 @@
 
 ## 0.1.1
 
+- **One file for every Create version.** You no longer have to pick the file that matches your Create. The same one runs on Create 6.0.0 to 6.0.10 and later 6.0 releases.
 - **Faster Cookie Jars.** Full jars take far less work to draw, so large bakeries run more smoothly. They look the same as before.
 
 ## 0.1.0
