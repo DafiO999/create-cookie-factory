@@ -22,6 +22,7 @@ public final class CreateCookieFactory {
 
     public CreateCookieFactory(IEventBus modBus, Dist dist, ModContainer mod) {
         CookieConfig.register(mod);
+        CreateVersion.register(modBus);
         CookieComponents.register(modBus);
         CookieMobEffects.register(modBus);
         SweetFluid.register(modBus);

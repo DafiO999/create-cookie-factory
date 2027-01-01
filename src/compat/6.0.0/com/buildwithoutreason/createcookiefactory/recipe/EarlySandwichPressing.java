@@ -16,31 +16,31 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
-/** Presses an open sandwich, once it has both of its cookies. */
-final class SandwichPressing extends PressingRecipe implements KeepsContents {
+/** {@code SandwichPressing} for Create before 6.0.6. */
+final class EarlySandwichPressing extends PressingRecipe implements KeepsContents {
     /** Before 6.0.6, Create's own JSON codec only reads Create's recipe types. */
-    private static final MapCodec<SandwichPressing> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    private static final MapCodec<EarlySandwichPressing> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.getIngredients()),
             ProcessingOutput.CODEC.listOf().fieldOf("results").forGetter(recipe -> recipe.getRollableResults())
-    ).apply(instance, SandwichPressing::of));
+    ).apply(instance, EarlySandwichPressing::of));
 
-    private SandwichPressing(ProcessingRecipeParams params) {
+    private EarlySandwichPressing(ProcessingRecipeParams params) {
         super(params);
     }
 
     /** The ID is sent to clients, so it can't be empty. */
-    private static SandwichPressing of(List<Ingredient> ingredients, List<ProcessingOutput> results) {
-        return new ProcessingRecipeBuilder<>(SandwichPressing::new, CreateCookieFactory.id("cookie_sandwich"))
+    private static EarlySandwichPressing of(List<Ingredient> ingredients, List<ProcessingOutput> results) {
+        return new ProcessingRecipeBuilder<>(EarlySandwichPressing::new, CreateCookieFactory.id("cookie_sandwich"))
                 .withItemIngredients(ingredients.toArray(Ingredient[]::new))
                 .withItemOutputs(results.toArray(ProcessingOutput[]::new))
                 .build();
     }
 
-    static RecipeSerializer<SandwichPressing> serializer() {
-        return new ProcessingRecipeSerializer<>(SandwichPressing::new) {
+    static RecipeSerializer<EarlySandwichPressing> serializer() {
+        return new ProcessingRecipeSerializer<>(EarlySandwichPressing::new) {
             @Override
-            public MapCodec<SandwichPressing> codec() {
-                return SandwichPressing.CODEC;
+            public MapCodec<EarlySandwichPressing> codec() {
+                return EarlySandwichPressing.CODEC;
             }
         };
     }

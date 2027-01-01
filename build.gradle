@@ -9,7 +9,7 @@ plugins {
 group = 'com.buildwithoutreason.createcookiefactory'
 version = providers.gradleProperty('modVersion').get()
 
-// Create changes its API and recipe format in patch releases, so every release in this file gets its own JAR.
+// One JAR runs on all of these. createVersion only picks the one that the game and the tests start with.
 def createReleases = new Properties()
 file('gradle/create-versions.properties').withReader { createReleases.load(it) }
 def patchOf = { String version -> version.tokenize('.').last() as int }
@@ -18,7 +18,7 @@ def createVersion = providers.gradleProperty('createVersion').get()
 if (!(createVersion in createVersions)) {
     throw new GradleException("createVersion must be one of ${createVersions.join(', ')}, not ${createVersion}")
 }
-base.archivesName = "create-cookie-factory-neoforge-1.21.1-create-${createVersion}"
+base.archivesName = "create-cookie-factory-neoforge-1.21.1"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
@@ -58,29 +58,37 @@ def createFiles = createVersions.collectEntries { version ->
     [version, jar + files(provider { zipTree(jar.singleFile).matching { include 'META-INF/jarjar/*.jar' }.files })]
 }
 
-// src/compat/<part>/<Create version> holds the code that differs. A folder serves its version and later ones, up to the next.
-def compatSources = { String version ->
-    file('src/compat').listFiles().sort().collect { part ->
-        part.listFiles().findAll { patchOf(it.name) <= patchOf(version) }.max { patchOf(it.name) }
-    }
-}
+// src/compat/<Create version> holds classes for which Create changed too much. Each folder is compiled against its own release,
+// and the mod loads them by name.
+def compatVersions = file('src/compat').list().sort(false, patchOf)
 
 sourceSets {
-    main.java.srcDirs compatSources(createVersion)
+    compatVersions.each { version ->
+        register("compat${version}") {
+            java.srcDirs = ["src/compat/${version}"]
+            resources.srcDirs = []
+        }
+    }
     // Game tests run in development only and stay out of the released JAR.
     gametest {
-        compileClasspath += main.output + main.compileClasspath
+        compileClasspath += main.output
         runtimeClasspath += main.output + main.runtimeClasspath
     }
 }
 
 dependencies {
-    compileOnly createFiles[createVersion]
+    compileOnly createFiles[createVersions.last()]
     compileOnly jei
     runMods create
     runMods jei
     compatMods.each { runMods it }
 }
+
+def classpathWith = { String version -> sourceSets.main.compileClasspath - createFiles[createVersions.last()] + createFiles[version] }
+compatVersions.each { version ->
+    sourceSets["compat${version}"].compileClasspath += sourceSets.main.output + classpathWith(version)
+}
+sourceSets.gametest.compileClasspath += classpathWith(createVersion)
 
 neoForge {
     version = providers.gradleProperty('neoForgeVersion').get()
@@ -88,6 +96,7 @@ neoForge {
     mods {
         create_cookie_factory {
             sourceSet sourceSets.main
+            compatVersions.each { sourceSet sourceSets["compat${it}"] }
             sourceSet sourceSets.gametest
         }
     }
@@ -131,11 +140,9 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
-// The generated recipes use the format of Create 6.0.7 and later. Earlier releases only read their own.
+// The generated recipes use the format of Create 6.0.7 and later. Earlier releases only read their own, so the recipes that
+// differ are also written in the older formats. pack.mcmeta adds those on the releases that need them.
 def writeRecipesFor = { File resources, int patch ->
-    if (patch >= 7) {
-        return
-    }
     def olderResult = { Map result ->
         def item = result.remove('id')
         [item: patch == 0 ? item : [id: item]] + result
@@ -159,49 +166,76 @@ def writeRecipesFor = { File resources, int patch ->
     }
     fileTree(resources).matching { include 'data/create_cookie_factory/recipe/**/*.json' }.each { file ->
         def recipe = new JsonSlurper().parse(file)
+        def before = JsonOutput.toJson(recipe)
         if (recipe.containsKey('results')) {
             convert(recipe)
-            file.text = JsonOutput.prettyPrint(JsonOutput.toJson(recipe)) + '\n'
+        }
+        def after = JsonOutput.toJson(recipe)
+        if (after == before) {
+            file.delete()
+        } else {
+            file.text = JsonOutput.prettyPrint(after) + '\n'
         }
     }
 }
 
-def resourcesFor = { ProcessResources task, String version ->
-    // The newest JAR also accepts later 6.0 releases. The others accept only their own.
-    def next = version == createVersions.last() ? '6.1' : "6.0.${patchOf(version) + 1}"
-    def metadata = [modVersion: project.version, createRange: "[${version},${next})"]
-    task.inputs.properties metadata
-    task.filesMatching('META-INF/neoforge.mods.toml') { expand metadata }
-    task.doLast { writeRecipesFor(task.destinationDir, patchOf(version)) }
+tasks.named('processResources', ProcessResources) {
+    def metadata = [modVersion: project.version, createRange: "[${createVersions.first()},6.1)"]
+    inputs.properties metadata
+    filesMatching('META-INF/neoforge.mods.toml') { expand metadata }
+    doLast {
+        [7, 3, 1].each { patch ->
+            def overlay = new File(destinationDir, "before_create_6.0.${patch}")
+            project.delete overlay
+            project.copy {
+                from(destinationDir) { include 'data/create_cookie_factory/recipe/**/*.json' }
+                into overlay
+                includeEmptyDirs = false
+            }
+            writeRecipesFor(overlay, patch - 1)
+        }
+    }
 }
 
-tasks.withType(Jar).configureEach {
+tasks.named('jar', Jar) {
     from 'LICENSE'
+    compatVersions.each { from sourceSets["compat${it}"].output }
 }
-tasks.named('processResources', ProcessResources) { resourcesFor(it, createVersion) }
 
-// ./gradlew releaseJars collects the JAR of every Create release into build/release.
-def releaseJars = tasks.register('releaseJars', Sync) {
+// ./gradlew releaseJar puts the JAR into build/release, removing stale ones.
+tasks.register('releaseJar', Sync) {
     group = 'build'
-    description = 'Builds one JAR per Create release into build/release, removing stale ones.'
+    description = 'Builds the JAR for every Create release into build/release.'
     from tasks.named('jar')
     into layout.buildDirectory.dir('release')
 }
-(createVersions - createVersion).each { version ->
+
+// The game tests can't see the client, so this makes sure that the shared classes fit every Create release: compiled against
+// each of them, they must come out the same.
+def checkCreateVersions = tasks.register('checkCreateVersions') {
+    group = 'verification'
+    description = 'Checks that the shared classes are the same for every Create release.'
+}
+(createVersions - createVersions.last()).each { version ->
     def compile = tasks.register("compileCreate${version}", JavaCompile) {
-        source fileTree('src/main/java'), compatSources(version)
-        classpath = sourceSets.main.compileClasspath - createFiles[createVersion] + createFiles[version]
+        source sourceSets.main.java
+        classpath = classpathWith(version)
         destinationDirectory = layout.buildDirectory.dir("classes/create/${version}")
         javaCompiler = javaToolchains.compilerFor(java.toolchain)
     }
-    def resources = tasks.register("processCreate${version}Resources", ProcessResources) {
-        from sourceSets.main.resources
-        into layout.buildDirectory.dir("resources/create/${version}")
-        resourcesFor(it, version)
+    def shared = sourceSets.main.java.destinationDirectory
+    checkCreateVersions.configure {
+        dependsOn compile, 'compileJava'
+        doLast {
+            def other = compile.get().destinationDirectory.get().asFile
+            def different = fileTree(shared.get().asFile).matching { include '**/*.class' }.files.findAll { file ->
+                def twin = new File(other, shared.get().asFile.relativePath(file))
+                !twin.exists() || twin.bytes != file.bytes
+            }
+            if (different) {
+                throw new GradleException("Not the same on Create ${version}: ${different*.name.join(', ')}. Move what differs to src/compat.")
+            }
+        }
     }
-    def jar = tasks.register("jarCreate${version}", Jar) {
-        archiveBaseName = "create-cookie-factory-neoforge-1.21.1-create-${version}"
-        from compile.flatMap { it.destinationDirectory }, resources
-    }
-    releaseJars.configure { from jar }
 }
+tasks.named('check') { dependsOn checkCreateVersions }

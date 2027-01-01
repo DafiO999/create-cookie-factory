@@ -1,6 +1,7 @@
 package com.buildwithoutreason.createcookiefactory.recipe;
 
 import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
+import com.buildwithoutreason.createcookiefactory.CreateVersion;
 import com.buildwithoutreason.createcookiefactory.item.CookieComponents;
 import com.buildwithoutreason.createcookiefactory.item.CookieItems;
 import com.buildwithoutreason.createcookiefactory.item.Sandwich;
@@ -40,10 +41,20 @@ public final class CookieRecipes {
             SERIALIZERS.register("smoking", () -> new SimpleCookingSerializer<>(Smoking::new, 100));
     static final DeferredHolder<RecipeSerializer<?>, SimpleCookingSerializer<Campfire>> CAMPFIRE =
             SERIALIZERS.register("campfire_cooking", () -> new SimpleCookingSerializer<>(Campfire::new, 600));
-    static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SandwichPressing>> SANDWICH =
-            SERIALIZERS.register("sandwich_pressing", SandwichPressing::serializer);
+    static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> SANDWICH =
+            SERIALIZERS.register("sandwich_pressing", CookieRecipes::sandwichPressing);
 
     private CookieRecipes() {}
+
+    /** Create 6.0.6 changed the class that this recipe extends, so there are two of it, each compiled against its own Create. */
+    private static RecipeSerializer<?> sandwichPressing() {
+        String name = CreateVersion.isBefore("6.0.6") ? "EarlySandwichPressing" : "SandwichPressing";
+        try {
+            return (RecipeSerializer<?>) Class.forName(CookieRecipes.class.getPackageName() + "." + name).getDeclaredMethod("serializer").invoke(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(name, e);
+        }
+    }
 
     public static void register(IEventBus modBus) {
         SERIALIZERS.register(modBus);

@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Checks the release jars in build/release/ and uploads them to CurseForge.
+"""Checks the release jar in build/release/ and uploads it to CurseForge.
 
-Every Create release in gradle/create-versions.properties has one jar. Each jar becomes its own CurseForge file with a
-display name, its Minecraft version, its loader, Client and Server, Create as a required mod, and this version's section
-of CHANGELOG.md as its changelog. Before anything is uploaded, every jar is opened to confirm it declares the mod
-version, Minecraft version and Create releases it is published for, and nothing else.
+One jar runs on every Create release in gradle/create-versions.properties and on later 6.0 releases. Its CurseForge file
+gets a display name, the Minecraft version, the loader, Client and Server, Create as a required mod, and this version's
+section of CHANGELOG.md as its changelog. Before it is uploaded, the jar is opened to confirm it declares the mod version,
+Minecraft version and Create releases it is published for, and nothing else.
 
 Usage:
-  curseforge_upload.py --verify                        check that the folder holds exactly the right jars; no tag needed
+  curseforge_upload.py --verify                        check that the folder holds exactly the right jar; no tag needed
   curseforge_upload.py --tag vX.Y.Z --dry-run          also show what would be uploaded; no token or network needed
   curseforge_upload.py --tag vX.Y.Z --check            also resolve every tag on CurseForge; uploads nothing
   curseforge_upload.py --tag vX.Y.Z --project <id>     upload
 Options:
-  --jars <folder>      the release jars (default build/release)
+  --jars <folder>      the folder with the release jar (default build/release)
   --notes-out <file>   write this version's changelog section to <file> (used for the GitHub release text)
 The API token is read from the CURSEFORGE_TOKEN environment variable.
 """
@@ -54,15 +54,8 @@ PLATFORM_DEPENDENCIES = {"minecraft", "java", "neoforge"}
 DEPENDENCY_PROJECTS = {"create": "create"}
 
 
-@dataclass(frozen=True)
-class Target:
-    create: str        # the Create release the jar is built for
-    create_range: str  # every Create release the jar accepts
-
-
 @dataclass
 class Upload:
-    target: Target
     jar: Path
     display_name: str
     tags: list  # (name, kind) pairs; kind is minecraft, loader or environment
@@ -83,28 +76,23 @@ def version_key(version):
     return [int(part) if part.isdigit() else part for part in re.split(r"[.\-]", version)]
 
 
-def release_targets(root):
-    """One target per release in gradle/create-versions.properties, oldest first. The newest also accepts later 6.0
-    releases; the others accept only their own."""
+def create_range(root):
+    """From the oldest release in gradle/create-versions.properties to every later 6.0 release."""
     versions = sorted(read_properties(root / CREATE_VERSIONS), key=version_key)
     if not versions:
         raise ReleaseError(f"{CREATE_VERSIONS} lists no Create releases.")
     unknown = [version for version in versions if not re.fullmatch(r"6\.0\.\d+", version)]
     if unknown:
         raise ReleaseError(f"{CREATE_VERSIONS}: {', '.join(unknown)} is not a Create 6.0 release.")
-    targets = []
-    for version in versions:
-        end = "6.1" if version == versions[-1] else f"6.0.{version_key(version)[-1] + 1}"
-        targets.append(Target(version, f"[{version},{end})"))
-    return targets
+    return f"[{versions[0]},6.1)"
 
 
-def jar_name(version, target):
-    return f"{FILE_PREFIX}-neoforge-{MINECRAFT}-create-{target.create}-{version}.jar"
+def jar_name(version):
+    return f"{FILE_PREFIX}-neoforge-{MINECRAFT}-{version}.jar"
 
 
-def display_name(version, target):
-    return f"{MOD_NAME} {version} for Create {target.create} ({LOADER} {MINECRAFT})"
+def display_name(version):
+    return f"{MOD_NAME} {version} ({LOADER} {MINECRAFT})"
 
 
 def release_type(version):
@@ -129,8 +117,8 @@ def changelog_section(root, version):
     return text + "\n"
 
 
-def inspect_jar(jar, target, version):
-    """Confirms the jar is for this target only and returns the CurseForge projects it requires."""
+def inspect_jar(jar, creates, version):
+    """Confirms the jar is for these Create releases only and returns the CurseForge projects it requires."""
     def require(condition, message):
         if not condition:
             raise ReleaseError(f"{jar.name}: {message}")
@@ -150,7 +138,7 @@ def inspect_jar(jar, target, version):
     require(len(mods) == 1, f"{DESCRIPTOR} does not describe the mod {MOD_ID} exactly once")
     require(mods[0].get("version") == version, f"mod version is {mods[0].get('version')}, not {version}")
     dependencies = {entry["modId"]: entry for entry in config.get("dependencies", {}).get(MOD_ID, [])}
-    for mod, expected in (("minecraft", f"[{MINECRAFT}]"), ("create", target.create_range)):
+    for mod, expected in (("minecraft", f"[{MINECRAFT}]"), ("create", creates)):
         declared = dependencies.get(mod, {}).get("versionRange")
         require(declared == expected, f"declares {mod} {declared}, not {expected}")
     required = {mod for mod, entry in dependencies.items() if entry.get("type", "required") == "required"}
@@ -160,28 +148,22 @@ def inspect_jar(jar, target, version):
     return sorted(DEPENDENCY_PROJECTS[mod] for mod in required if mod in DEPENDENCY_PROJECTS)
 
 
-def plan_uploads(root, jars_dir, version):
-    """One upload per Create release. The jar folder must hold exactly these jars, each checked against its target."""
-    uploads, problems = [], []
-    for target in release_targets(root):
-        jar = jars_dir / jar_name(version, target)
-        if not jar.is_file():
-            problems.append(f"Missing {jar.name}. Run ./gradlew releaseJars first.")
-            continue
+def plan_upload(root, jars_dir, version):
+    """The jar folder must hold exactly one jar, for this version and every Create release."""
+    jar = jars_dir / jar_name(version)
+    problems = [f"Unexpected {extra}." for extra in sorted(path.name for path in jars_dir.glob("*.jar") if path != jar)]
+    projects = []
+    if jar.is_file():
         try:
-            projects = inspect_jar(jar, target, version)
+            projects = inspect_jar(jar, create_range(root), version)
         except ReleaseError as error:
             problems.append(str(error))
-            continue
-        tags = [(MINECRAFT, "minecraft"), (LOADER, "loader")]
-        tags += [(name, "environment") for name in ENVIRONMENT_TAGS]
-        uploads.append(Upload(target, jar, display_name(version, target), tags, projects))
-    expected = {jar_name(version, target) for target in release_targets(root)}
-    for extra in sorted(path.name for path in jars_dir.glob("*.jar") if path.name not in expected):
-        problems.append(f"Unexpected {extra}: no Create release in {CREATE_VERSIONS} makes it.")
+    else:
+        problems.append(f"Missing {jar.name}. Run ./gradlew releaseJar first.")
     if problems:
         raise ReleaseError("\n".join(problems))
-    return uploads
+    tags = [(MINECRAFT, "minecraft"), (LOADER, "loader")] + [(name, "environment") for name in ENVIRONMENT_TAGS]
+    return Upload(jar, display_name(version), tags, projects)
 
 
 class CurseForge:
@@ -209,12 +191,12 @@ def tag_kind_matches(kind, type_slug):
     return type_slug == {"loader": "modloader", "environment": "environment"}[kind]
 
 
-def resolve_tags(curseforge, uploads):
-    """Maps every (name, kind) tag the uploads use to one CurseForge game version id, or fails listing every problem."""
+def resolve_tags(curseforge, tags):
+    """Maps every (name, kind) tag to one CurseForge game version id, or fails listing every problem."""
     versions = curseforge.call("/game/versions")
     type_slugs = {entry["id"]: entry.get("slug", "") for entry in curseforge.call("/game/version-types")}
     ids, problems = {}, []
-    for name, kind in sorted({tag for upload in uploads for tag in upload.tags}):
+    for name, kind in sorted(tags):
         candidates = [v for v in versions if v["name"] == name]
         if len(candidates) > 1:
             candidates = [v for v in candidates if tag_kind_matches(kind, type_slugs.get(v["gameVersionTypeID"], ""))]
@@ -252,7 +234,7 @@ def run(argv, root=ROOT, connect=CurseForge, out=print):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tag", help="the release tag, vX.Y.Z")
     parser.add_argument("--project", help="CurseForge project id")
-    parser.add_argument("--jars", default=str(root / "build" / "release"), help="folder with the release jars")
+    parser.add_argument("--jars", default=str(root / "build" / "release"), help="folder with the release jar")
     parser.add_argument("--notes-out", help="write this version's changelog section to this file")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--verify", action="store_true")
@@ -267,12 +249,10 @@ def run(argv, root=ROOT, connect=CurseForge, out=print):
         if args.tag != f"v{version}":
             raise ReleaseError(f"Tag {args.tag} does not match modVersion {version} in gradle.properties.")
 
-    uploads = plan_uploads(root, Path(args.jars), version)
-    for upload in uploads:
-        requires = f", requires {', '.join(upload.required_projects)}" if upload.required_projects else ""
-        out(f"{upload.jar.name}: \"{upload.display_name}\", {release_type(version)}, "
-            f"{', '.join(name for name, _ in upload.tags)}{requires}")
-    out(f"{len(uploads)} jars, one per Create release.")
+    upload = plan_upload(root, Path(args.jars), version)
+    requires = f", requires {', '.join(upload.required_projects)}" if upload.required_projects else ""
+    out(f"{upload.jar.name}: \"{upload.display_name}\", {release_type(version)}, "
+        f"{', '.join(name for name, _ in upload.tags)}{requires}, Create {create_range(root)}")
     if args.verify:
         return
 
@@ -289,20 +269,14 @@ def run(argv, root=ROOT, connect=CurseForge, out=print):
     if not args.check and not args.project:
         raise ReleaseError("--project is required to upload. Set the CURSEFORGE_PROJECT_ID repository variable.")
     curseforge = connect(token)
-    tag_ids = resolve_tags(curseforge, uploads)
+    tag_ids = resolve_tags(curseforge, upload.tags)
     out("All CurseForge tags found.")
     if args.check:
         return
 
-    for index, upload in enumerate(uploads):
-        metadata = upload_metadata(upload, tag_ids, notes, version)
-        body, content_type = multipart({"metadata": json.dumps(metadata)}, "file", upload.jar)
-        try:
-            result = curseforge.call(f"/projects/{args.project}/upload-file", body, content_type)
-        except ReleaseError as error:
-            left = ", ".join(u.jar.name for u in uploads[index:])
-            raise ReleaseError(f"{error}\nNot uploaded: {left}")
-        out(f"Uploaded {upload.jar.name} as file {result.get('id')}")
+    body, content_type = multipart({"metadata": json.dumps(upload_metadata(upload, tag_ids, notes, version))}, "file", upload.jar)
+    result = curseforge.call(f"/projects/{args.project}/upload-file", body, content_type)
+    out(f"Uploaded {upload.jar.name} as file {result.get('id')}")
 
 
 def main():

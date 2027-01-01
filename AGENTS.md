@@ -6,11 +6,11 @@ Tested from the repository root with Minecraft 1.21.1, NeoForge 21.1.265, Create
 JAVA_HOME=/usr/lib/jvm/java-25-openjdk ./tools/hidden-client
 ```
 
-Each Create release has its own JAR. `gradle/create-versions.properties` lists them with their Modrinth version numbers; `./gradlew releaseJars` builds them all into `build/release/`. To support a new Create release, add it there, to the README's Download table and to the badge, and make it `createVersion` in `gradle.properties`. The last one listed accepts later 6.0 releases, every other JAR only its own. CI reads the same file.
+One JAR runs on every Create 6.0 release. `gradle/create-versions.properties` lists the tested ones with their Modrinth version numbers; `./gradlew releaseJar` puts the JAR into `build/release/`. To support a new Create release, add it there, to the README's Download section and to the badge, and make it `createVersion` in `gradle.properties`. CI reads the same file.
 
 `-PcreateVersion=6.0.6` makes `runClient`, `runServer`, `runGameTestServer` and `./tools/hidden-client` use another Create release. Code that compiles against every release can still fail at runtime, so run the game tests on each one a change could affect.
 
-Code that differs between Create releases is in `src/compat/<part>/<Create version>/`. A folder serves that version and later ones, up to the next folder. The generated recipes use the format of Create 6.0.7 and later; `writeRecipesFor` in `build.gradle` rewrites them for earlier releases.
+`src/main` is compiled against the newest Create. `./gradlew checkCreateVersions`, part of `build`, compiles it against every other release too and fails if a class comes out different. Put such a class in `src/compat/<Create version>/`, which is compiled against that release, and load it by name after asking `CreateVersion`, as `CookieRecipes.sandwichPressing` does. The generated recipes use the format of Create 6.0.7 and later; `writeRecipesFor` in `build.gradle` also writes them in the older formats, and `pack.mcmeta` picks the right ones when the game starts.
 
 Create and JEI come from Modrinth's Maven, JEI at the version in `gradle.properties`. `runClient` copies both into `run/client/mods/`; `runServer` copies only Create into `run/server/mods/`.
 
@@ -32,4 +32,4 @@ Settings are in `CookieConfig`, with their names and hints in `SETTINGS` in `too
 
 Create's machines only read a recipe's fixed result. Recipes that must keep what is in the input, such as a mob or a fortune, implement `KeepsContents`.
 
-Releases: set `modVersion` in `gradle.properties`, add its `## X.Y.Z` section to `CHANGELOG.md` and merge to `main`. Once the maintainer says the version is ready, push the tag `vX.Y.Z` on the merge commit. CI then publishes one file per Create release on GitHub Releases and CurseForge. Check the JARs locally with `.github/scripts/curseforge_upload.py --verify` after `./gradlew releaseJars`. The CurseForge token is kept in the ignored `.env` as `CURSEFORGE_TOKEN`; never commit it or print it.
+Releases: set `modVersion` in `gradle.properties`, add its `## X.Y.Z` section to `CHANGELOG.md` and merge to `main`. Once the maintainer says the version is ready, push the tag `vX.Y.Z` on the merge commit. CI then publishes the file on GitHub Releases and CurseForge. Check the JAR locally with `.github/scripts/curseforge_upload.py --verify` after `./gradlew releaseJar`. The CurseForge token is kept in the ignored `.env` as `CURSEFORGE_TOKEN`; never commit it or print it.
