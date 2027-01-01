@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -18,8 +17,6 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** Holds cookies that everyone can see. */
 public class CookieHolderBlockEntity extends BlockEntity {
-    public static final int JAR_SLOTS = 4;
-
     protected final ItemStackHandler items;
 
     protected CookieHolderBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots, int limit) {
@@ -44,10 +41,6 @@ public class CookieHolderBlockEntity extends BlockEntity {
 
     public static CookieHolderBlockEntity stand(BlockPos pos, BlockState state) {
         return new CookieHolderBlockEntity(CookieBlocks.COOKIE_STAND_ENTITY.get(), pos, state, 1, 1);
-    }
-
-    public static CookieHolderBlockEntity jar(BlockPos pos, BlockState state) {
-        return new CookieHolderBlockEntity(CookieBlocks.COOKIE_JAR_ENTITY.get(), pos, state, JAR_SLOTS, Item.DEFAULT_MAX_STACK_SIZE);
     }
 
     public boolean accepts(ItemStack stack) {

@@ -36,6 +36,7 @@ public final class CookieClient {
         mod.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(CookieClient::models);
         modBus.addListener(CookieClient::modelLoaders);
+        modBus.addListener(CookieJarModel::wrap);
         modBus.addListener(CookieClient::itemColors);
         modBus.addListener(CookieClient::blockColors);
         modBus.addListener(CookieClient::fluids);
@@ -109,7 +110,6 @@ public final class CookieClient {
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(CookieBlocks.COOKIE_STAND_ENTITY.get(), CookieHolderRenderer.Stand::new);
-        event.registerBlockEntityRenderer(CookieBlocks.COOKIE_JAR_ENTITY.get(), CookieHolderRenderer.Jar::new);
         event.registerBlockEntityRenderer(CookieBlocks.COOKIE_FRAME_ENTITY.get(), CookieHolderRenderer.Frame::new);
         event.registerBlockEntityRenderer(CookieBlocks.TALL_GLASS_ENTITY.get(), CookieHolderRenderer.Glass::new);
     }

@@ -58,42 +58,6 @@ abstract class CookieHolderRenderer<T extends CookieHolderBlockEntity> implement
         }
     }
 
-    /** A pile that grows with the number of cookies, each stack showing its share. */
-    static final class Jar extends CookieHolderRenderer<CookieHolderBlockEntity> {
-        private static final int LOOSE = 8;
-        private static final int PILE = 16;
-        private static final int CAPACITY = CookieHolderBlockEntity.JAR_SLOTS * 64;
-
-        Jar(BlockEntityRendererProvider.Context context) {
-            super(context);
-        }
-
-        @Override
-        void draw(CookieHolderBlockEntity jar, List<ItemStack> cookies, float time, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-            int total = cookies.stream().mapToInt(ItemStack::getCount).sum();
-            int shown = Math.min(total, LOOSE + Mth.positiveCeilDiv(Math.max(total - LOOSE, 0) * (PILE - LOOSE), CAPACITY - LOOSE));
-            for (int i = 0; i < shown; i++) {
-                pose.pushPose();
-                pose.translate(0.5 + Mth.sin(i * 2.4F) * 0.07, 0.095 + i * 0.038, 0.5 + Mth.cos(i * 2.4F) * 0.07);
-                pose.mulPose(Axis.YP.rotationDegrees(i * 137));
-                pose.mulPose(Axis.XP.rotationDegrees(90 + Mth.sin(i * 5) * 5));
-                pose.scale(0.58F, 0.58F, 0.58F);
-                cookie(jar, at(cookies, i * total / shown), pose, buffers, light, overlay);
-                pose.popPose();
-            }
-        }
-
-        private static ItemStack at(List<ItemStack> cookies, int index) {
-            for (ItemStack cookie : cookies) {
-                index -= cookie.getCount();
-                if (index < 0) {
-                    return cookie;
-                }
-            }
-            return cookies.getLast();
-        }
-    }
-
     static final class Frame extends CookieHolderRenderer<CookieFrameBlockEntity> {
         private static final float TEXT_SCALE = 0.0075F;
         private static final float PLAQUE_WIDTH = 0.78F;

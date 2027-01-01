@@ -4,6 +4,7 @@ import com.buildwithoutreason.createcookiefactory.CreateCookieFactory;
 import com.buildwithoutreason.createcookiefactory.block.CookieBlocks;
 import com.buildwithoutreason.createcookiefactory.block.CookieFrameBlockEntity;
 import com.buildwithoutreason.createcookiefactory.block.CookieHolderBlockEntity;
+import com.buildwithoutreason.createcookiefactory.block.CookieJarBlockEntity;
 import com.buildwithoutreason.createcookiefactory.block.Gumdrop;
 import com.buildwithoutreason.createcookiefactory.block.GumdropLampBlock;
 import com.buildwithoutreason.createcookiefactory.block.IcingTrimBlock;
@@ -163,6 +164,21 @@ public final class BakeryTests {
         helper.setBlock(SPOT, Blocks.AIR);
         int dropped = helper.getEntities(EntityType.ITEM, SPOT, 3).stream().mapToInt(item -> item.getItem().getCount()).sum();
         helper.assertValueEqual(dropped, 192, "cookies dropped by a broken jar");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void jarPileShowsItsCookies(GameTestHelper helper) {
+        place(helper, CookieBlocks.COOKIE_JAR.get());
+        CookieJarBlockEntity jar = helper.getBlockEntity(SPOT);
+        helper.assertTrue(jar.pile().isEmpty(), "an empty jar has no pile");
+        jar.put(new ItemStack(CookieItems.STICKY_COOKIE.get(), 3));
+        helper.assertValueEqual(jar.pile().size(), 3, "loose cookies");
+        jar.put(new ItemStack(CookieItems.STICKY_COOKIE.get(), 125));
+        jar.put(new ItemStack(Items.COOKIE, 128));
+        helper.assertValueEqual(jar.pile().size(), 16, "the highest pile");
+        helper.assertValueEqual(jar.pile().stream().filter(cookie -> cookie.is(Items.COOKIE)).count(), 8L, "plain cookies, the upper half");
+        helper.assertTrue(jar.pile().getFirst().is(CookieItems.STICKY_COOKIE), "the oldest lie at the bottom");
         helper.succeed();
     }
 

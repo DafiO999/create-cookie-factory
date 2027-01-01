@@ -33,7 +33,7 @@ public class CookieJarBlock extends CookieHolderBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return CookieHolderBlockEntity.jar(pos, state);
+        return new CookieJarBlockEntity(pos, state);
     }
 
     @Override
